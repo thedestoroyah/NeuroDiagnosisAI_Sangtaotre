@@ -1,7 +1,7 @@
 # NeuroDiagnosis AI frontend
 
-Frontend Next.js của [NeuroProject](https://github.com/VuongQuocAn/NeuroProject).
-Website Vercel: [neurodiagnosisai.vercel.app/login](https://neurodiagnosisai.vercel.app/login).
+Frontend Next.js của [NeuroDiagnosisAI_Sangtaotre](https://github.com/thedestoroyah/NeuroDiagnosisAI_Sangtaotre).
+Website Vercel: [neuro-diagnosis-ai-sangtaotre.vercel.app/login](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login).
 
 Chạy toàn bộ frontend/backend/database/worker bằng Docker theo [README gốc](../README.md#getting-started) và [SETUP_GUIDE.md](../SETUP_GUIDE.md). Hướng dẫn backend local + tunnel + biến môi trường Vercel nằm trong [TUNNEL_DEPLOY_GUIDE.md](../TUNNEL_DEPLOY_GUIDE.md).
 

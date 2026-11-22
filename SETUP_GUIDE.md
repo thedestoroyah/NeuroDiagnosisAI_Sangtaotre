@@ -1,6 +1,6 @@
 # Hướng dẫn chạy toàn bộ NeuroDiagnosis AI trên máy cá nhân
 
-Repo: [VuongQuocAn/NeuroProject](https://github.com/VuongQuocAn/NeuroProject).
+Repo: [thedestoroyah/NeuroDiagnosisAI_Sangtaotre](https://github.com/thedestoroyah/NeuroDiagnosisAI_Sangtaotre).
 Các lệnh chính dùng PowerShell trên Windows. Chạy từ thư mục gốc repo trừ khi có chỉ dẫn khác.
 
 ```text
@@ -33,8 +33,8 @@ docker compose version
 
 ```powershell
 git lfs install
-git clone https://github.com/VuongQuocAn/NeuroProject.git
-cd NeuroProject
+git clone https://github.com/thedestoroyah/NeuroDiagnosisAI_Sangtaotre.git
+cd NeuroDiagnosisAI_Sangtaotre
 git lfs pull origin
 git lfs fsck
 Get-ChildItem backend/ai_core/weights | Select-Object Name, Length
@@ -201,7 +201,7 @@ npm run dev
 
 ## 10. Frontend Vercel + backend local qua tunnel
 
-Website: [https://neurodiagnosisai.vercel.app/login](https://neurodiagnosisai.vercel.app/login).
+Website: [https://neuro-diagnosis-ai-sangtaotre.vercel.app/login](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login).
 Backend AWS đã hết kinh phí; chạy backend/worker Docker local, mở Cloudflare Tunnel, sửa `NEXT_PUBLIC_API_URL` trên Vercel rồi redeploy. Có thể dùng ngay bộ local + MinIO cổng 8001 (có hai ca demo, không cần R2), hoặc bộ tunnel + R2 cổng 8000. Xem [README](README.md#website-deployment) và [TUNNEL_DEPLOY_GUIDE.md](TUNNEL_DEPLOY_GUIDE.md).
 
 Làm theo [TUNNEL_DEPLOY_GUIDE.md](TUNNEL_DEPLOY_GUIDE.md) hoặc [Website Deployment trong README](README.md#website-deployment). Chạy local độc lập không cần quyền Vercel; thay env project tác giả cần người có quyền thực hiện.

@@ -1,11 +1,11 @@
 # Vercel frontend + backend Docker local qua Cloudflare Tunnel
 
-Frontend: [https://neurodiagnosisai.vercel.app/login](https://neurodiagnosisai.vercel.app/login).
+Frontend: [https://neuro-diagnosis-ai-sangtaotre.vercel.app/login](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login).
 Kinh phí AWS đã hết nên backend hiện không còn được duy trì trên AWS. Khi cần demo, chạy FastAPI/Celery/PostgreSQL/Redis bằng Docker trên máy cá nhân, mở HTTPS tunnel rồi gán URL vào Vercel. Có thể dùng MinIO local cổng API **8001**, hoặc bộ `neuroproject-tunnel` + Cloudflare R2 cổng API **8000**.
 
 ## Dùng ngay bộ local sau khi clone (MinIO, có hai bệnh nhân demo)
 
-Hoàn thành [SETUP_GUIDE.md](SETUP_GUIDE.md), giữ `neuroproject-local` chạy. Trong `.env`, đặt `FRONTEND_URL=https://neurodiagnosisai.vercel.app` và `CORS_ORIGINS=http://localhost:3000,https://neurodiagnosisai.vercel.app` (hoặc domain Vercel riêng). Copy hai key Gemini/HF do chủ dự án cung cấp ở [phần cấu hình LLM của README](README.md#llm-setup) vào `.env`.
+Hoàn thành [SETUP_GUIDE.md](SETUP_GUIDE.md), giữ `neuroproject-local` chạy. Trong `.env`, đặt `FRONTEND_URL=https://neuro-diagnosis-ai-sangtaotre.vercel.app` và `CORS_ORIGINS=http://localhost:3000,https://neuro-diagnosis-ai-sangtaotre.vercel.app` (hoặc domain Vercel riêng). Copy hai key Gemini/HF do chủ dự án cung cấp ở [phần cấu hình LLM của README](README.md#llm-setup) vào `.env`.
 
 ```powershell
 docker compose -f docker-compose.local.yml up -d --force-recreate backend worker
@@ -31,7 +31,7 @@ Máy host, Docker, worker, Internet và tiến trình tunnel phải tiếp tục
 
 ## 1. Chuẩn bị
 
-- Clone [VuongQuocAn/NeuroProject](https://github.com/VuongQuocAn/NeuroProject), tải weights LFS/cài Docker theo [SETUP_GUIDE.md](SETUP_GUIDE.md).
+- Clone [thedestoroyah/NeuroDiagnosisAI_Sangtaotre](https://github.com/thedestoroyah/NeuroDiagnosisAI_Sangtaotre), tải weights LFS/cài Docker theo [SETUP_GUIDE.md](SETUP_GUIDE.md).
 - Cài [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/). Windows: `winget install --id Cloudflare.cloudflared --exact`; mở terminal mới, kiểm tra `cloudflared --version`.
 - Tài khoản [Cloudflare R2](https://developers.cloudflare.com/r2/get-started/), bucket và credentials S3 đọc/ghi bucket.
 - Có quyền sửa env/deploy project Vercel của mình, hoặc nhờ chủ project thực hiện bước Vercel.
@@ -67,8 +67,8 @@ MINIO_BUCKET=medical-data
 R2_BUCKET=medical-data
 RNA_BUCKET=medical-data
 MINIO_PUBLIC_URL=
-FRONTEND_URL=https://neurodiagnosisai.vercel.app
-CORS_ORIGINS=http://localhost:3000,https://neurodiagnosisai.vercel.app
+FRONTEND_URL=https://neuro-diagnosis-ai-sangtaotre.vercel.app
+CORS_ORIGINS=http://localhost:3000,https://neuro-diagnosis-ai-sangtaotre.vercel.app
 ```
 
 Thay placeholder; copy hai key Gemini/HF ở [phần cấu hình LLM của README](README.md#llm-setup) vào `.env.tunnel`, hoặc dùng key riêng nếu muốn. `MINIO_URL` chỉ có hostname, không có `https://` hoặc tên bucket. `MINIO_PUBLIC_URL` trống để ký URL HTTPS trực tiếp cho R2. Compose tạo database URL từ biến POSTGRES; dùng mật khẩu chữ/số để tránh ký tự phải URL-encode, đồng bộ `DATABASE_URL` trong template nếu chạy script ngoài Compose.
@@ -121,7 +121,7 @@ Cần trả `{"status":"ok"}`. Nếu 502, kiểm tra backend local/cổng 8000/l
 Nếu đã có project Vercel, sang phần 6.
 
 1. Đăng nhập [Vercel](https://vercel.com/new), **Add New → Project**.
-2. Kết nối GitHub, cấp ứng dụng Vercel quyền repo `VuongQuocAn/NeuroProject`, chọn **Import**. Không thấy repo thì kiểm tra repository access của ứng dụng Vercel trên GitHub.
+2. Kết nối GitHub, cấp ứng dụng Vercel quyền repo `thedestoroyah/NeuroDiagnosisAI_Sangtaotre`, chọn **Import**. Không thấy repo thì kiểm tra repository access của ứng dụng Vercel trên GitHub.
 3. **Framework Preset: Next.js**, **Root Directory: frontend**, **Build Command: npm run build**; Output Directory giữ mặc định. `package.json` hiện build bằng webpack.
 4. Thêm `NEXT_PUBLIC_API_URL` bằng URL HTTPS tunnel, chọn Production. Có thể đặt `NEXT_PUBLIC_USE_MOCK_DATA=false` khi dùng dữ liệu backend thật.
 5. **Deploy**, đợi Ready, lấy domain production.
@@ -137,7 +137,7 @@ Với website đã có, người có quyền quản lý project thực hiện:
 2. Thêm/sửa **Name: `NEXT_PUBLIC_API_URL`**, **Value: `https://abc-def-xyz.trycloudflare.com`** (thay bằng URL thật).
 3. Chọn **Production**, thêm Preview nếu muốn bản preview gọi cùng backend, rồi lưu.
 4. **Deployments → deployment production mới nhất → Redeploy**, đợi **Ready**.
-5. Mở [web tác giả](https://neurodiagnosisai.vercel.app/login) hoặc domain riêng, đăng nhập/thử upload và phân tích MRI. DevTools → Network cần cho thấy request đi tới tunnel vừa cấu hình.
+5. Mở [web demo](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login) hoặc domain riêng, đăng nhập/thử upload và phân tích MRI. DevTools → Network cần cho thấy request đi tới tunnel vừa cấu hình.
 
 Giá trị chỉ có URL gốc HTTPS, không thêm `/login`, `/docs` hoặc `/health`. `NEXT_PUBLIC_*` công khai trong browser bundle; không đưa key R2/Gemini/HF/JWT vào đây. `frontend/.env.local` trên máy không tự cấu hình Vercel. Sửa env/reload browser chưa đổi bundle cũ; cần deployment mới. [Tài liệu biến môi trường Vercel](https://vercel.com/docs/environment-variables).
 
@@ -148,8 +148,8 @@ Tài khoản đăng nhập do **database backend đang được trỏ tới** qu
 Với website tác giả:
 
 ```env
-FRONTEND_URL=https://neurodiagnosisai.vercel.app
-CORS_ORIGINS=http://localhost:3000,https://neurodiagnosisai.vercel.app
+FRONTEND_URL=https://neuro-diagnosis-ai-sangtaotre.vercel.app
+CORS_ORIGINS=http://localhost:3000,https://neuro-diagnosis-ai-sangtaotre.vercel.app
 ```
 
 Sau sửa `.env.tunnel`:

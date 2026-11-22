@@ -16,7 +16,7 @@ An end-to-end research prototype that combines MRI tumor detection, segmentation
 
 **Research title:** *Development of a Multimodal Deep Learning Model with XAI for Supporting Brain Tumor Diagnosis and Prognosis*
 
-**Web demo:** [neurodiagnosisai.vercel.app/login](https://neurodiagnosisai.vercel.app/login)
+**Web demo:** [neuro-diagnosis-ai-sangtaotre.vercel.app/login](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login)
 
 **Lưu ý:** Kinh phí duy trì backend trên AWS đã hết nên backend hiện không còn chạy trên AWS. Để sử dụng đầy đủ dự án, hãy [clone repo và chạy local bằng Docker](#getting-started). Frontend Vercel chỉ hoạt động đầy đủ khi backend local được kết nối qua tunnel theo [hướng dẫn deploy](#website-deployment).
 
@@ -573,8 +573,8 @@ docker compose version
 
 ```powershell
 git lfs install
-git clone https://github.com/VuongQuocAn/NeuroProject.git
-cd NeuroProject
+git clone https://github.com/thedestoroyah/NeuroDiagnosisAI_Sangtaotre.git
+cd NeuroDiagnosisAI_Sangtaotre
 git lfs pull origin
 git lfs fsck
 ```
@@ -716,7 +716,7 @@ Muốn dùng NVIDIA GPU, xem phần [GPU trong SETUP_GUIDE.md](SETUP_GUIDE.md#6-
 
 ## Website Deployment
 
-Frontend của dự án đã deploy trên **Vercel**: [https://neurodiagnosisai.vercel.app/login](https://neurodiagnosisai.vercel.app/login).
+Frontend của dự án đã deploy trên **Vercel**: [https://neuro-diagnosis-ai-sangtaotre.vercel.app/login](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login).
 
 **Tình trạng backend:** kinh phí AWS đã hết nên backend hiện không còn được duy trì trên AWS. Để web Vercel gọi được API và chạy AI, người vận hành phải chạy backend/worker bằng Docker trên máy cá nhân, mở Cloudflare Tunnel, rồi đặt URL tunnel vào biến môi trường của project Vercel và redeploy frontend. Khi máy backend hoặc tunnel tắt, giao diện Vercel có thể vẫn mở nhưng đăng nhập, dữ liệu và inference sẽ không hoạt động.
 
@@ -734,8 +734,8 @@ Trình duyệt -> frontend Vercel -> HTTPS Cloudflare Tunnel
 1. Trong `.env`, đặt origin frontend (không có `/login`):
 
    ```env
-   FRONTEND_URL=https://neurodiagnosisai.vercel.app
-   CORS_ORIGINS=http://localhost:3000,https://neurodiagnosisai.vercel.app
+   FRONTEND_URL=https://neuro-diagnosis-ai-sangtaotre.vercel.app
+   CORS_ORIGINS=http://localhost:3000,https://neuro-diagnosis-ai-sangtaotre.vercel.app
    ```
 
    Nếu dùng project Vercel riêng, thay domain bằng domain của project đó. Copy key LLM ở [phần cấu hình Chatbox](#llm-setup) vào `.env`.
@@ -792,8 +792,8 @@ MINIO_BUCKET=medical-data
 R2_BUCKET=medical-data
 RNA_BUCKET=medical-data
 MINIO_PUBLIC_URL=
-FRONTEND_URL=https://neurodiagnosisai.vercel.app
-CORS_ORIGINS=http://localhost:3000,https://neurodiagnosisai.vercel.app
+FRONTEND_URL=https://neuro-diagnosis-ai-sangtaotre.vercel.app
+CORS_ORIGINS=http://localhost:3000,https://neuro-diagnosis-ai-sangtaotre.vercel.app
 ```
 
 Thay các placeholder bằng giá trị thật; điền `GEMINI_API_KEY` và `HF_API_TOKEN` theo [phần cấu hình Chatbox](#llm-setup) vào `.env.tunnel`. `MINIO_URL` chỉ chứa hostname, không có `https://` hoặc tên bucket. Bộ `neuroproject-tunnel` dùng R2, không chạy MinIO local; ảnh được phục vụ qua API `/media/...` để frontend truy cập bằng cùng URL backend.
@@ -838,9 +838,9 @@ Người có quyền quản lý project Vercel thực hiện:
 2. Thêm/sửa biến **`NEXT_PUBLIC_API_URL`**, giá trị là URL gốc HTTPS của tunnel, ví dụ `https://abc-def-xyz.trycloudflare.com`. Không thêm `/login`, `/docs` hoặc `/health`.
 3. Chọn **Production**; chọn thêm **Preview** nếu muốn bản preview gọi cùng backend. Lưu cấu hình.
 4. Mở **Deployments → deployment production mới nhất → Redeploy** và đợi trạng thái **Ready**. Biến `NEXT_PUBLIC_*` được đưa vào frontend lúc build; sửa biến rồi chỉ reload trình duyệt chưa đủ. [Tài liệu biến môi trường Vercel](https://vercel.com/docs/environment-variables).
-5. Mở lại [web demo](https://neurodiagnosisai.vercel.app/login), đăng nhập bằng tài khoản của database backend đang chạy, thử tải MRI và chạy job. Trong DevTools → Network, request API phải đi tới URL tunnel vừa cấu hình.
+5. Mở lại [web demo](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login), đăng nhập bằng tài khoản của database backend đang chạy, thử tải MRI và chạy job. Trong DevTools → Network, request API phải đi tới URL tunnel vừa cấu hình.
 
-Nếu tự tạo project Vercel: chọn **Add New → Project**, kết nối GitHub và cấp quyền repo `VuongQuocAn/NeuroProject`, chọn **Import**, đặt **Framework Preset: Next.js**, **Root Directory: frontend**, **Build Command: npm run build**, giữ Output Directory mặc định và thêm biến trên trước khi Deploy. Push lên production branch sau khi kết nối Git sẽ tự tạo deployment mới theo [Git integration](https://vercel.com/docs/git). Dùng URL Vercel của project riêng trong `FRONTEND_URL` và `CORS_ORIGINS`, không thêm đường dẫn `/login` vào origin.
+Nếu tự tạo project Vercel: chọn **Add New → Project**, kết nối GitHub và cấp quyền repo `thedestoroyah/NeuroDiagnosisAI_Sangtaotre`, chọn **Import**, đặt **Framework Preset: Next.js**, **Root Directory: frontend**, **Build Command: npm run build**, giữ Output Directory mặc định và thêm biến trên trước khi Deploy. Push lên production branch sau khi kết nối Git sẽ tự tạo deployment mới theo [Git integration](https://vercel.com/docs/git). Dùng URL Vercel của project riêng trong `FRONTEND_URL` và `CORS_ORIGINS`, không thêm đường dẫn `/login` vào origin.
 
 ### Mỗi lần mở lại backend/tunnel
 
@@ -856,7 +856,7 @@ Chi tiết R2, CORS, đổi giữa local/tunnel và lỗi thường gặp: [TUNN
 
 **Tài khoản đăng nhập demo:** tên đăng nhập `admin`, mật khẩu `123456`.
 
-Hướng dẫn này áp dụng cho web chạy local tại [localhost:3000](http://localhost:3000/login) và frontend [Vercel](https://neurodiagnosisai.vercel.app/login) khi backend/tunnel đang hoạt động. Đăng nhập trước khi thao tác. Local có sẵn hai bệnh nhân `UCSF-003`, `UCSF-001`; có thể tạo thêm bệnh nhân để thử upload mà vẫn giữ các ca mẫu.
+Hướng dẫn này áp dụng cho web chạy local tại [localhost:3000](http://localhost:3000/login) và frontend [Vercel](https://neuro-diagnosis-ai-sangtaotre.vercel.app/login) khi backend/tunnel đang hoạt động. Đăng nhập trước khi thao tác. Local có sẵn hai bệnh nhân `UCSF-003`, `UCSF-001`; có thể tạo thêm bệnh nhân để thử upload mà vẫn giữ các ca mẫu.
 
 Các ảnh dưới đây là ảnh màn hình bạn cung cấp, được giữ nguyên tỷ lệ và căn giữa. Bấm vào ảnh trong GitHub để mở bản gốc lớn hơn. ID ảnh và một số giá trị có thể khác trong bản clone vì database local cấp ID mới.
 
