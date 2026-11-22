@@ -15,6 +15,9 @@ import models
 from storage_io import ensure_storage_bucket, read_object_bytes, retry_storage_operation
 
 DEMO_CODES = ("UCSF-003", "UCSF-001")
+# Hai ca minh họa an toàn MRI (yêu cầu 3): MRI hỏng và MRI không có u. Gói cũ không có chúng vẫn nạp được.
+OPTIONAL_DEMO_CODES = ("DEMO-MRI-LOI", "DEMO-KHONG-U")
+ALL_DEMO_CODES = DEMO_CODES + OPTIONAL_DEMO_CODES
 DEMO_ARCHIVE = Path(__file__).parent / "demo_data" / "local-demo.zip"
 
 
@@ -22,8 +25,8 @@ def validate_archive(archive, manifest):
     if manifest.get("version") != 1:
         raise ValueError("Unsupported local demo archive version")
     codes = [case["patient"]["patient_external_id"] for case in manifest["patients"]]
-    if sorted(codes) != sorted(DEMO_CODES):
-        raise ValueError("Demo archive must contain UCSF-003 and UCSF-001")
+    if not set(DEMO_CODES).issubset(codes) or not set(codes).issubset(ALL_DEMO_CODES) or len(codes) != len(set(codes)):
+        raise ValueError("Demo archive must contain UCSF-003 and UCSF-001, plus optionally DEMO-MRI-LOI and DEMO-KHONG-U")
     checked = set()
     for entry in manifest["objects"]:
         bucket, key = entry["path"].lstrip("/").split("/", 1)
@@ -83,7 +86,7 @@ def seed_local_demo(db, storage, owner_user_id, archive_path=DEMO_ARCHIVE):
         db.execute(text("SELECT pg_advisory_xact_lock(730021093)"))
     existing_patients = {
         row.patient_external_id: row for row in db.query(models.Patient)
-        .filter(models.Patient.patient_external_id.in_(DEMO_CODES)).all()
+        .filter(models.Patient.patient_external_id.in_(ALL_DEMO_CODES)).all()
     }
     # An earlier local setup may already have created an empty demo profile.
     # Fill only those owned by admin; a populated profile is always preserved.
@@ -97,7 +100,7 @@ def seed_local_demo(db, storage, owner_user_id, archive_path=DEMO_ARCHIVE):
         )
     }
     existing = set(existing_patients) - set(empty_profiles)
-    if set(DEMO_CODES).issubset(existing):
+    if set(ALL_DEMO_CODES).issubset(existing):
         db.commit()
         return 0
     try:

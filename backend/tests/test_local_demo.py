@@ -150,6 +150,37 @@ class DemoSeedTests(unittest.TestCase):
         self.assertEqual(self.storage.objects["analysis-results", "demo-rna.csv"], b"someone else's file")
         self.assertEqual(self.db.query(models.Patient).count(), 1)
 
+    def add_optional_case(self, code, task):
+        """Thêm ca DEMO vào manifest, kèm một task do người gọi chỉ định."""
+        self.manifest["patients"].append({
+            "patient": {"id": 90, "patient_external_id": code, "name": code, "age": 55},
+            "images": [{"id": 91, "patient_id": 90, "modality": "MRI", "file_path": "/analysis-results/demo-rna.csv"}],
+            "tasks": [dict(task, id=92, target_id=91, task_type="mri_pipeline")],
+        })
+        self.write_archive()
+
+    def test_optional_demo_cases_are_seeded_with_failed_mri_task(self):
+        failed = {"status": "failed", "result": {"mri_status": "mri_unreadable", "image_id": 91}}
+        self.add_optional_case("DEMO-MRI-LOI", failed)
+        self.assertEqual(self.seed(), 3)
+        patient = self.db.query(models.Patient).filter_by(patient_external_id="DEMO-MRI-LOI").one()
+        image = self.db.query(models.Image).filter_by(patient_id=patient.id).one()
+        task = self.db.query(models.InferenceTask).filter_by(task_type="mri_pipeline", target_id=image.id).one()
+        self.assertEqual(task.status, "failed")
+        self.assertEqual(task.result["image_id"], image.id)
+        self.assertEqual(self.seed(), 0)
+
+    def test_old_two_case_install_gets_optional_cases_on_next_start(self):
+        self.assertEqual(self.seed(), 2)
+        self.add_optional_case("DEMO-KHONG-U", {"status": "done", "result": {"no_tumor_detected": True, "image_id": 91}})
+        self.assertEqual(self.seed(), 1)
+        self.assertEqual(self.db.query(models.Patient).filter_by(patient_external_id="UCSF-003").count(), 1)
+
+    def test_unknown_patient_code_is_rejected(self):
+        self.add_optional_case("SOMEONE-ELSE", {"status": "done", "result": {}})
+        with self.assertRaisesRegex(ValueError, "Demo archive"):
+            self.seed()
+
 
 if __name__ == "__main__":
     unittest.main()

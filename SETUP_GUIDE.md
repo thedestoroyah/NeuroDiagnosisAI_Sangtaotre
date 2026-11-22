@@ -107,7 +107,7 @@ Luôn dùng `-f docker-compose.local.yml`: project `neuroproject-local` có volu
 - API/Swagger: [http://localhost:8001/docs](http://localhost:8001/docs).
 - MinIO console: [http://localhost:9001](http://localhost:9001), `admin` / `password123` hoặc credentials trong `.env`.
 
-Database local mới tự nạp hai bệnh nhân demo `UCSF-003`, `UCSF-001`, gồm file và kết quả từ [gói dữ liệu](backend/demo_data/README.md). `UCSF-003` có 3 MRI, 3 bộ WSI × 100 tile, RNA CSV và lâm sàng; `UCSF-001` có 3 MRI và kết quả đã lưu, chưa có WSI/RNA/lâm sàng trong nguồn. Mở hồ sơ để xem dữ liệu hoặc tạo thêm bệnh nhân và upload MRI để thử pipeline. Worker cần chạy để xử lý job mới.
+Database local mới tự nạp bốn bệnh nhân demo, gồm file và kết quả từ [gói dữ liệu](backend/demo_data/README.md): `UCSF-003`, `UCSF-001`, cùng hai ca minh họa an toàn MRI là `DEMO-MRI-LOI` (chuỗi MRI hỏng, hiện thẻ đỏ "chưa có kết luận") và `DEMO-KHONG-U` (MRI không có u, hiện thẻ vàng chờ bác sĩ xác nhận). `UCSF-003` có 3 MRI, 3 bộ WSI × 100 tile, RNA CSV và lâm sàng; `UCSF-001` có 3 MRI và kết quả đã lưu, chưa có WSI/RNA/lâm sàng trong nguồn. Mở hồ sơ để xem dữ liệu hoặc tạo thêm bệnh nhân và upload MRI để thử pipeline. Worker cần chạy để xử lý job mới.
 
 Checklist kiểm tra thủ công:
 

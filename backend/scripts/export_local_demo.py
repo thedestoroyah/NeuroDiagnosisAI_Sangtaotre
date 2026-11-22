@@ -1,4 +1,4 @@
-"""Export only the two requested demo cases, with their storage objects.
+"""Export the demo cases (UCSF-003, UCSF-001 and, if present, the two MRI-safety cases), with their storage objects.
 
 Run inside the source backend container. This reads PostgreSQL/R2; it does not
 change the source database or export accounts, credentials, chats or board posts.
@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import models
 from database import SessionLocal
+from local_demo import DEMO_CODES, OPTIONAL_DEMO_CODES
 from storage_io import build_storage_http_client, list_object_files, read_object_bytes
 from utils import create_minio_client
 
@@ -46,8 +47,12 @@ def export_demo(output):
     manifest = {"version": 1, "patients": [], "objects": [], "missing_optional_files": []}
     required, paths = set(), set()
     with SessionLocal() as db:
-        for code in ("UCSF-003", "UCSF-001"):
-            patient = db.query(models.Patient).filter_by(patient_external_id=code).one()
+        for code in DEMO_CODES + OPTIONAL_DEMO_CODES:
+            query = db.query(models.Patient).filter_by(patient_external_id=code)
+            patient = query.one() if code in DEMO_CODES else query.one_or_none()
+            if patient is None:
+                print(f"Skip optional case {code}: not in source database", flush=True)
+                continue
             images = db.query(models.Image).filter_by(patient_id=patient.id).order_by(models.Image.id).all()
             image_ids = [image.id for image in images]
             case = {"patient": row_data(patient), "images": [row_data(image) for image in images]}
@@ -62,10 +67,12 @@ def export_demo(output):
             for name, model in (("diagnoses", models.Diagnosis), ("validations", models.ExpertValidation)):
                 case[name] = [row_data(row) for row in db.query(model).filter(model.image_id.in_(image_ids)).order_by(model.id)]
             tasks = db.query(models.InferenceTask).filter(
-                models.InferenceTask.status == "done",
+                models.InferenceTask.status.in_(["done", "failed"]),
                 ((models.InferenceTask.task_type == "prognosis") & (models.InferenceTask.target_id == patient.id))
                 | ((models.InferenceTask.task_type == "mri_pipeline") & models.InferenceTask.target_id.in_(image_ids)),
             ).order_by(models.InferenceTask.id).all()
+            # Task lỗi chỉ được giữ khi đó là ca MRI không đọc được: thẻ đỏ của ca DEMO-MRI-LOI dựa vào nó.
+            tasks = [t for t in tasks if t.status == "done" or (t.result or {}).get("mri_status") == "mri_unreadable"]
             case["tasks"] = [row_data(task) for task in tasks if (task.result or {}).get("image_id") in [None, *image_ids]]
             manifest["patients"].append(case)
             paths.update(storage_paths(case))

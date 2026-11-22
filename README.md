@@ -669,7 +669,7 @@ Luôn dùng `-f docker-compose.local.yml` cho bộ local mới. File này dùng 
 | Swagger API | [http://localhost:8001/docs](http://localhost:8001/docs) | Dùng `POST /auth/login` khi endpoint cần JWT |
 | MinIO console | [http://localhost:9001](http://localhost:9001) | `admin` / `password123`, hoặc giá trị trong `.env` |
 
-Backend trả `{"status":"ok"}` ở `/health`. Đăng nhập `admin` để thấy sẵn `UCSF-003` và `UCSF-001` trong danh sách bệnh nhân; mở hồ sơ để xem ảnh, kết quả và XAI đã có. Có thể tạo thêm bệnh nhân và tải MRI mới để thử pipeline. Worker phải chạy để job AI được xử lý.
+Backend trả `{"status":"ok"}` ở `/health`. Đăng nhập `admin` để thấy sẵn `UCSF-003`, `UCSF-001`, `DEMO-MRI-LOI` và `DEMO-KHONG-U` trong danh sách bệnh nhân (hai ca `DEMO-*` minh họa cách xử lý MRI lỗi và MRI không có u); mở hồ sơ để xem ảnh, kết quả và XAI đã có. Có thể tạo thêm bệnh nhân và tải MRI mới để thử pipeline. Worker phải chạy để job AI được xử lý.
 
 Kiểm tra thủ công sau khi đăng nhập:
 
