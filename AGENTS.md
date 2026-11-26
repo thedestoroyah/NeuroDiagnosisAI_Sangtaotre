@@ -79,11 +79,14 @@ Trạng thái chuẩn:
 ## Làm việc nhóm (nhiều người cùng đẩy lên một repo)
 
 - Chỉ sửa những file và thư mục được giao trong plan. Cần sửa ngoài phạm vi thì dừng và báo người điều phối.
-- Các file dùng chung chỉ người điều phối được sửa: `backend/main.py`, `frontend/src/lib/api.ts`, `backend/ai_core/feature_schema.py`, `backend/models.py`, `backend/schemas.py`, `docker-compose*.yml`, `README.md`, `AGENTS.md`, `.gitignore`. Cần thêm gì vào đó thì ghi rõ cần gì và nhờ người điều phối.
+- Các file dùng chung chỉ người điều phối được sửa: `backend/main.py`, `backend/database.py`, `frontend/src/lib/api.ts`, `backend/ai_core/feature_schema.py`, `backend/models.py`, `backend/schemas.py`, `docker-compose*.yml`, `README.md`, `AGENTS.md`, `.gitignore`. Cần thêm gì vào đó thì ghi rõ cần gì và nhờ người điều phối.
 - Mỗi người làm trên nhánh riêng, đặt tên theo `<tên>/<việc>`. `git pull --rebase` trước khi push. Commit nhỏ, push thường xuyên.
 - Không format lại hay đổi tên file không liên quan. Không đổi style cả file chỉ vì quen tay.
 - Các file lớn dễ xung đột, tránh hai người cùng sửa: `backend/routers/analysis.py` (~1900 dòng), `backend/routers/records.py` (~1150 dòng), `frontend/src/components/ai/MriResultCard.tsx` (~950 dòng), `frontend/src/app/(dashboard)/upload/page.tsx` (~1000 dòng), `frontend/src/components/agent/AgentFloatingWidget.tsx` (~1200 dòng). Nếu buộc phải sửa file thuộc nhóm này mà plan không giao cho mình, hỏi trước.
 - File `backend/ai_core/utils/gene_symbol_cache.json` do app tự ghi khi chạy giải thích RNA. Nếu git báo đã sửa thì chạy `git checkout -- backend/ai_core/utils/gene_symbol_cache.json` trước khi pull, và không commit nó.
+- Thêm bảng hoặc cột DB: sửa `backend/models.py` và thêm câu `CREATE TABLE IF NOT EXISTS` hoặc `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` vào danh sách `migrations` trong `backend/database.py` (chạy lúc khởi động). Thư mục `backend/migrations/` chỉ là ghi chép cũ, app không chạy nó.
+- Endpoint mới nên đặt trong file router mới (`backend/routers/<tên>.py`) rồi nhờ người điều phối đăng ký trong `main.py`, thay vì thêm vào các file router lớn.
+- Bản clone mới không có `.venv` (bị git bỏ qua). Chạy test theo cách trong container ở trên, hoặc tự tạo `.venv` Python 3.10 rồi cài `backend/requirements.txt` và `pytest`.
 - Không commit file `.pyc` hay thư mục `__pycache__` (đã nằm trong `.gitignore`).
 - Chỉ push khi test liên quan pass. Không push code làm hỏng bản đang chạy được.
 
