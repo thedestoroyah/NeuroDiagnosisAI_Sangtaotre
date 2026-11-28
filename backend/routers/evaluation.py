@@ -9,7 +9,7 @@ import logging
 from pathlib import Path
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 import crud
@@ -75,7 +75,8 @@ def expert_xai_stats(db: Session, user_id: int | None) -> dict:
     """
     if user_id is None:
         return {"total": 0, "by_method": []}
-    ge4 = func.sum(models.ExpertValidation.rating >= HIGH_RATING)
+    # SUM(CASE ...) chạy được trên cả PostgreSQL và SQLite; PostgreSQL không có sum(boolean).
+    ge4 = func.sum(case((models.ExpertValidation.rating >= HIGH_RATING, 1), else_=0))
     rows = (
         db.query(
             models.ExpertValidation.heatmap_method,
