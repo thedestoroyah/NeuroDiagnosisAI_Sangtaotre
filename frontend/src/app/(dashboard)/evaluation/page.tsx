@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { isAxiosError } from "axios";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LimitationsBanner } from "@/components/evaluation/LimitationsBanner";
 import { StageErrorTable } from "@/components/evaluation/StageErrorTable";
@@ -96,12 +95,10 @@ function LiveResults() {
       {state.status === "loading" ? <p role="status">Đang tải kết quả đánh giá…</p> : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
           <p role="alert">{state.httpStatus === 401 ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
-            : state.httpStatus === 404 ? "Chưa có kết quả đánh giá từ máy chủ. Bạn có thể mở bảng minh họa."
+            : state.httpStatus === 404 ? "Chưa có kết quả đánh giá từ máy chủ."
             : "Không tải được kết quả đánh giá. Vui lòng thử lại."}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {state.httpStatus === 401
-              ? <button type="button" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600" onClick={logout}>Đăng nhập lại</button>
-              : <Link href="/evaluation?mock=1" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600">Xem dữ liệu minh họa</Link>}
+            {state.httpStatus === 401 && <button type="button" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600" onClick={logout}>Đăng nhập lại</button>}
             <button type="button" className="rounded-lg border border-slate-700 px-4 py-2 hover:bg-slate-800"
               onClick={() => { setState({ status: "loading" }); setAttempt(value => value + 1); }}>
               Thử lại
