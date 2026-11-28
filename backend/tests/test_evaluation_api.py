@@ -108,6 +108,19 @@ def test_expert_xai_groups_by_method_for_owner_only():
     ]
 
 
+def test_expert_xai_share_ge4_counts_ratings_3_4_5():
+    db = _db()
+    owner, image = _owner_image(db, "a")
+    for rating in (3, 4, 5):
+        _rate(db, owner, image, "finer_cam", rating)
+    db.commit()
+
+    stats = evaluation.expert_xai_stats(db, owner.id)
+
+    assert stats["by_method"] == [{"heatmap_method": "finer_cam", "n": 3, "mean_rating": 4.0, "share_ge4": 0.6667}]
+    assert stats["total"] == 3
+
+
 def test_load_result_rejects_unknown_name():
     assert evaluation.load_result("../../etc/passwd") is None
 
