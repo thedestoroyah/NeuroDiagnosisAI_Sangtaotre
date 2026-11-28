@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { isAxiosError } from "axios";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LimitationsBanner } from "@/components/evaluation/LimitationsBanner";
 import { StageErrorTable } from "@/components/evaluation/StageErrorTable";
@@ -21,7 +22,7 @@ function Results({ summary }: { summary: EvaluationSummary }) {
 
 type LoadState =
   | { status: "loading" }
-  | { status: "error"; unauthorized: boolean }
+  | { status: "error"; httpStatus?: number }
   | { status: "ready"; summary: EvaluationSummary };
 
 function LiveResults() {
@@ -35,7 +36,7 @@ function LiveResults() {
       if (!controller.signal.aborted) setState({ status: "ready", summary });
     }).catch(error => {
       if (!controller.signal.aborted) {
-        setState({ status: "error", unauthorized: isAxiosError(error) && error.response?.status === 401 });
+        setState({ status: "error", httpStatus: isAxiosError(error) ? error.response?.status : undefined });
       }
     });
     return () => controller.abort();
@@ -47,12 +48,18 @@ function LiveResults() {
       <LimitationsBanner text={EVALUATION_LIMITATIONS} />
       {state.status === "loading" ? <p role="status">Đang tải kết quả đánh giá…</p> : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <p role="alert">{state.unauthorized ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." : "Không tải được kết quả đánh giá. Vui lòng thử lại."}</p>
-          <button type="button" className="mt-3 rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600"
-            onClick={() => { setState({ status: "loading" }); setAttempt(value => value + 1); }}>
-            Thử lại
-          </button>
-          {state.unauthorized && <button type="button" className="ml-4 underline" onClick={logout}>Đăng nhập lại</button>}
+          <p role="alert">{state.httpStatus === 401 ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            : state.httpStatus === 404 ? "Chưa có kết quả đánh giá từ máy chủ. Bạn có thể mở bảng minh họa."
+            : "Không tải được kết quả đánh giá. Vui lòng thử lại."}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            {state.httpStatus === 401
+              ? <button type="button" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600" onClick={logout}>Đăng nhập lại</button>
+              : <Link href="/evaluation?mock=1" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600">Xem dữ liệu minh họa</Link>}
+            <button type="button" className="rounded-lg border border-slate-700 px-4 py-2 hover:bg-slate-800"
+              onClick={() => { setState({ status: "loading" }); setAttempt(value => value + 1); }}>
+              Thử lại
+            </button>
+          </div>
         </div>
       )}
     </>
