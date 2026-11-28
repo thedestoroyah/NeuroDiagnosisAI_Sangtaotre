@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T10:11:52.972271+07:00",
+  "dataset": {
+    "name": "BRISC2025 — cùng 424 ca ảnh MRI",
+    "split": "test_subset_seed42",
+    "n_images": 424,
+    "n_tumor": 326,
+    "n_normal": 98
+  },
+  "input": "crop YOLO như app; mask GT cắt theo cùng hộp",
+  "n_detected": 290,
+  "dice_mean": 0.8097390265620228,
+  "iou_mean": 0.710914097195158,
+  "n_leaked": 163,
+  "dice_mean_clean": 0.833850499370425,
+  "iou_mean_clean": 0.7420696886958532,
+  "seg_eigen_cam": {
+    "n": 290,
+    "pointing_game": 0.8724137931034482,
+    "energy_in_region": 0.7052488404547932
+  },
+  "full_image_all_tumor": {
+    "n": 326,
+    "dice_mean_including_misses_as_zero": 0.7089456202105915,
+    "iou_mean_including_misses_as_zero": 0.6201994013002484
+  },
+  "normal_masks": "98 mask rỗng tạo từ nhãn lớp, không đưa vào trung bình Dice của u"
+}

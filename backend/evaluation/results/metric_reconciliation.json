@@ -43,8 +43,8 @@
     },
     {
       "metric": "Accuracy end-to-end (đo lại)",
-      "value": "xem mri_e2e_summary.json",
-      "population": "BRISC424 (424 ảnh); số chính thức lấy từ tập con đã loại ảnh gần trùng train (clean_subset)",
+      "value": "67,29% (tập chính, 72/107 ảnh có u); 63,80% (cả 424 ảnh, 208/326)",
+      "population": "BRISC424 (424 ảnh, 326 có u); tập chính loại 272 ảnh gần trùng ảnh train",
       "source": "backend/evaluation/results/mri_e2e_summary.json",
       "status": "Số chính thức mới",
       "status_kind": "new"

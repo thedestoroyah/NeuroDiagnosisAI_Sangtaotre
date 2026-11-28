@@ -147,7 +147,7 @@ Các trường `*_clean` là `null` nếu sau khi loại không còn ảnh nào.
     {"metric": "Accuracy end-to-end", "value": "93,86%", "population": "không rõ", "source": "Báo cáo mục 8.1.1; README dòng 357", "status": "Rút: 0,9386 duy nhất tìm thấy là Dice train của DynUNet ở epoch 17", "status_kind": "retract"},
     {"metric": "DynUNet Dice test", "value": "93,91%", "population": "test SegmentationTumor v4", "source": "02_SourceCode/UnetSegementation/runs/unetsegmentation.ipynb, ô 11", "status": "Cảnh báo: phần lớn ảnh gốc của test trùng train (duplicates.json)", "status_kind": "warn"},
     {"metric": "DynUNet Dice", "value": "92,77%", "population": "326 ảnh có u của Roboflow valid+test (424 ảnh), DynUNet so với mask nhãn ở không gian 256", "source": "Báo cáo mục 8.1.1; README dòng 356, 383; legacy_report/segmentation_summary.csv", "status": "Giữ có điều kiện: truy được nguồn; không độc lập (gồm valid) và ROI cắt theo mask nhãn, không phải theo hộp YOLO", "status_kind": "warn"},
-    {"metric": "Accuracy end-to-end (đo lại)", "value": "xem mri_e2e_summary.json", "population": "BRISC424 (424 ảnh); số chính thức lấy từ tập con đã loại ảnh gần trùng train (clean_subset)", "source": "backend/evaluation/results/mri_e2e_summary.json", "status": "Số chính thức mới", "status_kind": "new"}
+    {"metric": "Accuracy end-to-end (đo lại)", "value": "67,29% (tập chính, 72/107 ảnh có u); 63,80% (cả 424 ảnh, 208/326)", "population": "BRISC424 (424 ảnh, 326 có u); tập chính loại 272 ảnh gần trùng ảnh train", "source": "backend/evaluation/results/mri_e2e_summary.json", "status": "Số chính thức mới", "status_kind": "new"}
   ]
 }
 ```

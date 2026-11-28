@@ -400,6 +400,34 @@ MRI_REVIEW_REASON_TEXT = {
 }
 
 
+VN_TZ = datetime.timezone(datetime.timedelta(hours=7))
+
+
+def format_vn_time(value: datetime.datetime | None) -> str:
+    """Định dạng thời điểm theo giờ Việt Nam (GMT+7) cho PDF.
+
+    Args:
+        value: thời điểm từ DB; giá trị không kèm múi giờ được coi là UTC (cột DB lưu utcnow()).
+
+    Returns:
+        Chuỗi "YYYY-MM-DD HH:MM (GMT+7)", hoặc "N/A" nếu value là None.
+    """
+    if value is None:
+        return "N/A"
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=datetime.timezone.utc)
+    return value.astimezone(VN_TZ).strftime("%Y-%m-%d %H:%M (GMT+7)")
+
+
+def vn_date_for_filename(value: datetime.datetime | None = None) -> str:
+    """Ngày theo lịch Việt Nam (DD-MM-YYYY) để đặt tên file; mặc định là hiện tại. Giá trị không kèm múi giờ là UTC."""
+    if value is None:
+        value = datetime.datetime.now(datetime.timezone.utc)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=datetime.timezone.utc)
+    return value.astimezone(VN_TZ).strftime("%d-%m-%Y")
+
+
 def _report_headline(
     no_tumor_detected: bool,
     tumor_label: str | None,
@@ -553,7 +581,10 @@ def _build_professional_report_pdf(
     draw1.text((60 * scale, 100 * scale), "BÁO CÁO CHẨN ĐOÁN UNG BƯỚU HỖ TRỢ BỞI AI", font=font_small, fill=SLATE_500)
     
     draw1.text((page_size[0] - 340 * scale, 55 * scale), f"Mã Báo Cáo: {report_id}", font=font_small, fill=SLATE_800)
-    draw1.text((page_size[0] - 340 * scale, 85 * scale), f"Ngày tạo: {processing_date}", font=font_small, fill=SLATE_500)
+    created_label = f"Ngày tạo: {processing_date}"
+    # Căn lề phải theo độ rộng thật của chữ để nhãn giờ (có "(GMT+7)") không tràn lề.
+    created_x = page_size[0] - 60 * scale - draw1.textlength(created_label, font=font_small)
+    draw1.text((created_x, 85 * scale), created_label, font=font_small, fill=SLATE_500)
     
     draw1.line((60 * scale, 130 * scale, page_size[0] - 60 * scale, 130 * scale), fill=SLATE_100, width=2 * scale)
 
@@ -1589,9 +1620,7 @@ def download_image_report(
     patient_code = patient.patient_external_id if patient and patient.patient_external_id else str(image.patient_id)
     report_id = f"RPT-{patient_code}-{image_id}"
     best_task = latest_task or prognosis_task
-    processing_date = (
-        best_task.updated_at.strftime("%Y-%m-%d %H:%M") if best_task and best_task.updated_at else "N/A"
-    )
+    processing_date = format_vn_time(best_task.updated_at if best_task else None)
     
     try:
         pdf_bytes = _build_professional_report_pdf(
@@ -1636,7 +1665,7 @@ def download_image_report(
         import urllib.parse
         p_name = patient.name or "BenhNhan"
         p_id = patient_code
-        current_date = datetime.datetime.now().strftime("%d-%m-%Y")
+        current_date = vn_date_for_filename()
         filename = f"{p_id}_{p_name}_{current_date}.pdf"
         encoded_filename = urllib.parse.quote(filename)
 

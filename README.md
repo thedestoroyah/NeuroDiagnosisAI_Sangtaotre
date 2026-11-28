@@ -353,11 +353,18 @@ All values in this section are transcribed from the supplied 2026 research repor
 | Task | End-to-end or broad result | Tumor-ROI or task-specific result |
 |---|---:|---:|
 | YOLOv11 detection | Precision 95.25%, Recall 86.20%, F1 90.50% | mAP@50 85.39%, mean IoU on matched tumor boxes 73.34% |
-| DynUNet segmentation | Mean Dice 87.42% | Dice 92.77%, IoU 87.03% on tumor-positive ROIs |
-| DenseNet169 classification | Accuracy 93.86%, AUC > 0.92 | Accuracy 97.55%, Macro-F1 97.54% on detected tumor ROIs |
+| DynUNet segmentation | Mean Dice 87.42% (source not yet reconciled) | Dice 92.77%, IoU 87.03% on 326 ground-truth tumor ROIs of Roboflow validation + test (not independent, see note) |
+| DenseNet169 classification | **Retracted:** 93.86% has no traceable source (the only 0.9386 found is a DynUNet training Dice); AUC > 0.92 not reconciled. Re-measured end-to-end result: see the note below | Accuracy 97.55% (318/326), Macro-F1 97.54% on 326 ground-truth-cropped tumor images of Roboflow validation + test (not independent, see note); 97.46% (115/118) on the Roboflow test split alone |
 | Multimodal CoxPH prognosis | Independent test C-index 0.648 (95% CI 0.585–0.702), v2 ensemble | Clinical-only CoxPH baseline 0.651; calibration criterion not met, so only relative risk is shown; first test evaluation (v1) 0.599; earlier 0.6936 was a best-of-validation value with no test set |
 
 The distinction between broad pipeline performance and ROI-only performance is essential: ROI metrics evaluate downstream models after a tumor region is available and therefore should not be presented as end-to-end diagnostic performance.
+
+**Reconciliation note (28 Nov 2026, Round 2).** Sources are listed in `backend/evaluation/results/metric_reconciliation.json` and shown on the web page `/evaluation`.
+
+- **97.55% vs 97.46%** are two different populations of the same classifier. 97.55% is 318/326 tumor images of the Roboflow *validation + test* sets (424 images, 98 without tumor), cropped by the ground-truth box expanded by 15%; the validation split was used to pick the checkpoint, so it is optimistic. 97.46% (115/118) is the Roboflow *test* split alone. Both crop by ground-truth box, whereas the application crops by the YOLO box without the margin, so both are upper bounds, not end-to-end performance. The DenseNet169 weights in the application are byte-identical (md5 `0b9ea4c1…`) to the notebook checkpoint.
+- **92.77% Dice** was measured on the same 326 ground-truth ROIs, so it carries the same caveat. The 93.91% test Dice in the segmentation notebook is probably inflated by train/test overlap (91 of 99 source-image names in the test split also occur in the training split; checked by file name, pixel-level check pending).
+- **93.86% end-to-end accuracy is retracted** and replaced by a measured value. On the BRISC424 evaluation set (424 images, 326 with tumor, 98 without; a source different from the training data), the full chain YOLOv11 → DynUNet → DenseNet169 classifies **67.29% (72/107, 95% CI 57.94–75.45%)** of the tumor images that are not flagged as near-duplicates of training images (primary population), and **63.80% (208/326, 95% CI 58.45–68.83%)** over all tumor images. Losses by stage (all 424 images): 36/326 tumors missed by the detector (11.04%), 62/290 detections with ROI IoU < 0.5 against the label box (21.38%, partly because the BRISC label box is the bounding box of the whole mask), 20/228 classification errors on correct ROIs (8.77%). Cropping by the label box +15% drops DenseNet169 to 84.97% on BRISC (97.46% on the Roboflow test split), which shows the cost of the change of data source. 97 of 98 images without tumor are referred to a physician for confirmation, none is counted as a correct negative. Source: `backend/evaluation/results/mri_e2e_summary.json`; unit of analysis is the image, not a verified patient.
+- NeuroDiagnosis AI is a decision-support tool, not a stand-alone diagnostic tool.
 
 ### Detection
 
@@ -378,7 +385,7 @@ The report identifies Glioma as the most difficult detection group because of he
 
 ### Segmentation
 
-| Metric on 326 tumor-positive ROIs | Value |
+| Metric on 326 ground-truth tumor ROIs (Roboflow validation + test, not independent) | Value |
 |---|---:|
 | Dice | 92.77% |
 | IoU | 87.03% |
@@ -392,7 +399,7 @@ Meningioma achieved the strongest class-wise segmentation result in the report (
 
 ### Classification
 
-| Metric on 326 tumor ROIs | Value |
+| Metric on 326 ground-truth-cropped tumor images (Roboflow validation + test, not independent; Roboflow test alone: 97.46%, 115/118) | Value |
 |---|---:|
 | Accuracy | 97.55% |
 | Macro-F1 | 97.54% |

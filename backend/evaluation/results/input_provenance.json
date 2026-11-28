@@ -1,0 +1,36 @@
+{
+  "repo_commit": "7a7d8009a2ef5df630abae6363db393a3efc3c8d",
+  "python": "3.13.16",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "package_versions": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "monai": "1.5.1",
+    "ultralytics": "8.4.13",
+    "numpy": "2.5.5",
+    "opencv-python-headless": "5.0.0.93",
+    "pandas": "2.2.3"
+  },
+  "source_sha256": {
+    "yolo_net.py": "f1071b19c1c1e2ed44cd6d5fa4bf14b7ee82cba5b1759bc68447aa5d87507a0e",
+    "unet.py": "f8fa6e604e7a4852d0f90ef1152ae87a6fabfd2f2da1950f9b60f099bdbf8476",
+    "densenet_classifier.py": "07d59e5c885e76e72b72bb1d6dac44dccfd7b242e9c600df1b4d36e74364a5a0",
+    "xai_odam.py": "14daa3a97961fa5f2fbf30b474eb1e43c18e51a7df339241f8fd2ae63b8ca715",
+    "xai_seg_eigen_cam.py": "419defdb74959256b9ab8adc09790c254afd535f8e27a9b6f98e9c610778d499",
+    "xai_finer_cam.py": "260e8e61fb1d3c1f52884f67d192dc746dedc772456d8dd1eb2e1cfcb7da659c",
+    "xai_cam_utils.py": "c64350c675750b5be0b4d0303ef7a15c5552c37eb815743c797e26f4b2635e92"
+  },
+  "dataset_manifest_sha256": "7f8bf95f8844402e9c5f9eba5613437d1d6a888b71baebef2fce90c097605bfe",
+  "weights_sha256": {
+    "densenet169_weights.pth": "ca445f3e2c6dbae679d63c74d994d40f19ba398278f04cac8a84244efd6b2e17",
+    "unet_weights.pt": "211640015146a10be7c168d854741c34328c9d9d32db5e6568f885c4a78b96a4",
+    "yolo_weights.pt": "b7c63c94f30ff3029b4349295f357b75e92ff65d8a4dce8447c7aa63ac5c9f57"
+  },
+  "models_loaded": [
+    "YOLOv11",
+    "DynUNet",
+    "DenseNet169"
+  ],
+  "preprocessing": "MRI wrapper của repo đang triển khai; ba crop chính cùng tiền xử lý, baseline notebook gốc báo riêng",
+  "note": "Số mới không thay thế hoặc tái tạo mặc nhiên 97.55% của báo cáo cũ"
+}
