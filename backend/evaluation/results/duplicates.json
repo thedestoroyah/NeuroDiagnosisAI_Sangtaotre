@@ -543,5 +543,13 @@
     ]
   },
   "dataset_adaptation": "det_test và seg_test là cùng 424 ca ảnh BRISC theo yêu cầu; train là nguồn huấn luyện MRI cũ.",
-  "caution": "Cờ gần trùng cần xác nhận bằng mắt; không phải xác minh danh tính bệnh nhân."
+  "caution": "Cờ gần trùng cần xác nhận bằng mắt; không phải xác minh danh tính bệnh nhân.",
+  "exact_overlap": {
+    "n_query": 424,
+    "n_exact": 0,
+    "train_source_sizes": [
+      2956,
+      2802
+    ]
+  }
 }

@@ -10,7 +10,7 @@ Nộp làm "Link minh chứng cải tiến". Mọi số liệu lấy từ `backe
 |---|---|---|---|
 | 1 | Đo end-to-end trên BRISC424 (424 ảnh), có bảng lỗi theo từng chặng | Chỉ số từng mô-đun không cho biết sai số tích lũy của cả dây chuyền | `mri_e2e_summary.json`; ảnh `01_evaluation_top.png` |
 | 2 | Đối soát số liệu: 97,46% (chỉ test) và 97,55% (valid+test) đã giải thích được, rút 93,86% | Hai con số DenseNet đo trên hai tập khác nhau; 93,86% không truy được nguồn | `metric_reconciliation.json`; ảnh `05_evaluation_reconciliation.png`; `README.md` |
-| 3 | So ảnh BRISC với hai nguồn train MRI bằng dHash | 272/424 ảnh BRISC bị cờ gần trùng | `duplicates.json`; `segmentation_eval.json`; ảnh `04_evaluation_dup_ablation.png` |
+| 3 | Đối chiếu tệp ảnh test và train bằng SHA-256 | 0/424 ảnh BRISC trùng từng byte với hai nguồn train đã quét | `duplicates.json` (trường `exact_overlap`); [ảnh kiểm trùng](anh/04_evaluation_dup_ablation.png) |
 | 4 | So sánh ba cách cắt ROI | Notebook cắt theo hộp nhãn nới 15%, sản phẩm cắt theo hộp YOLO không nới | `mri_e2e_summary.json` (`classification_by_crop`); ảnh `03_evaluation_crop_xai.png` |
 | 5 | Ablation tiên lượng out-of-fold, ghép cặp trên đúng ca có mô thức, lặp 3 seed chia fold | Ablation cũ tắt WSI trên cả 135 ca test trong khi chỉ 24 ca có WSI; tập test đã khóa | `prognosis_ablation.json`, `prognosis_ablation_robustness.json`; commit `019aa33`, `95751ff`, `712bc9c` |
 | 6 | Kiểm XAI với vùng chú thích (ODAM, Seg-Eigen-CAM, Finer-CAM) | Chưa ai đo bản đồ nhiệt có trùng vùng u hay không | `mri_e2e_summary.json` (`xai_vs_annotation`), `segmentation_eval.json` |

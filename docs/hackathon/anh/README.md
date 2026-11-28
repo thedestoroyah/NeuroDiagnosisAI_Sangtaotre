@@ -7,7 +7,7 @@ Chụp trên nhánh `an/eval-ui` sau sửa PDF ở `0fee2c9`, với dữ liệu 
 | [01](01_evaluation_top.png) | Thẻ chính hiện 67,29% (72/107), bên dưới có số tham chiếu 63,80% và nhóm bị cờ 62,10%. |
 | [02](02_evaluation_mobile.png) | Khung 400 px. Thẻ chính đọc được; bảng có vùng cuộn ngang. Trong bản dev, nút trợ lý và biểu tượng Next nổi che một phần dòng đầu của biểu đồ khi chụp ở vị trí này. |
 | [03](03_evaluation_crop_xai.png) | Bảng ba cách cắt ROI và ba phương pháp XAI có số đo thật. |
-| [04](04_evaluation_dup_ablation.png) | Bốn cặp kiểm trùng, Dice trước và sau lọc, bốn điểm ablation. Khoảng tin cậy WSI đi qua 0. |
+| [04](04_evaluation_dup_ablation.png) | Ảnh chụp lại từ API thật sau khi bổ sung đối chiếu SHA-256. Có 0/424 ảnh test trùng từng byte với ảnh thuộc hai nguồn train đã quét. Bên dưới là Dice và bốn điểm ablation. Khoảng tin cậy WSI đi qua 0. |
 | [05](05_evaluation_reconciliation.png) | Có các dòng giữ, cảnh báo, rút và kết quả đo mới. Bảng dài có thể cuộn ngang để xem hết phần giải thích. |
 | [06](06_mri_card_xai_rating.png) | Mỗi phương pháp có một hàng sao. Cả ba hàng ở trạng thái chưa đánh giá. |
 | [07](07_yellow_card_negative.png) | MRI âm tính có thẻ vàng chờ bác sĩ xác nhận. |

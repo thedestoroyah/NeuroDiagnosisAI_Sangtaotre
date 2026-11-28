@@ -64,6 +64,7 @@ export interface DuplicatePair {
 }
 
 export interface DuplicatesReport {
+  exact_overlap?: { n_query: number; n_exact: number; train_source_sizes: number[] };
   schema_version: number;
   generated_at: string;
   method: string;
