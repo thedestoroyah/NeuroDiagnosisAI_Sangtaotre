@@ -1,0 +1,65 @@
+{
+  "fold_seeds": [
+    0,
+    1,
+    2
+  ],
+  "rows": [
+    {
+      "modality": "mri",
+      "label": "Bỏ MRI",
+      "n": 730,
+      "delta_by_fold_seed": {
+        "0": -0.0636,
+        "1": -0.0729,
+        "2": -0.0674
+      },
+      "delta_min": -0.0729,
+      "delta_max": -0.0636,
+      "same_sign_all": true,
+      "ci_excludes_zero_all": true
+    },
+    {
+      "modality": "wsi",
+      "label": "Bỏ WSI",
+      "n": 151,
+      "delta_by_fold_seed": {
+        "0": -0.0047,
+        "1": 0.0091,
+        "2": 0.0047
+      },
+      "delta_min": -0.0047,
+      "delta_max": 0.0091,
+      "same_sign_all": false,
+      "ci_excludes_zero_all": false
+    },
+    {
+      "modality": "rna",
+      "label": "Bỏ RNA",
+      "n": 178,
+      "delta_by_fold_seed": {
+        "0": -0.0988,
+        "1": -0.0968,
+        "2": -0.0734
+      },
+      "delta_min": -0.0988,
+      "delta_max": -0.0734,
+      "same_sign_all": true,
+      "ci_excludes_zero_all": true
+    },
+    {
+      "modality": "clinical",
+      "label": "Bỏ lâm sàng",
+      "n": 764,
+      "delta_by_fold_seed": {
+        "0": -0.0377,
+        "1": -0.0195,
+        "2": -0.018
+      },
+      "delta_min": -0.0377,
+      "delta_max": -0.018,
+      "same_sign_all": true,
+      "ci_excludes_zero_all": true
+    }
+  ]
+}

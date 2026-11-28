@@ -111,6 +111,7 @@ Nhận xét:
 - Bỏ RNA, MRI hoặc lâm sàng đều làm giảm C-index và khoảng tin cậy không chứa 0.
 - **Bỏ WSI không cho thấy khác biệt có ý nghĩa** (Δ −0,0047, khoảng tin cậy chứa 0). Chỉ 151 ca có WSI nên không kết luận WSI vô ích, chỉ kết luận chưa đo được đóng góp của nó.
 - Ablation cũ ở `docs/cai_tien/ket_qua_test.md` tắt mô thức trên toàn bộ 135 ca test, trong khi chỉ 24 ca có WSI và 29 ca có RNA, nên "tắt WSI" gần như không đổi gì ở 111 ca. Lần đo này sửa lỗi đó.
+- **Độ vững theo cách chia fold:** nhóm lặp lại phép đo với 3 seed chia fold khác nhau (0, 1, 2). Bỏ MRI (Δ từ −0,0729 đến −0,0636), bỏ RNA (−0,0988 đến −0,0734) và bỏ lâm sàng (−0,0377 đến −0,0180) luôn cùng dấu âm và khoảng tin cậy 95% luôn loại trừ 0. Độ lớn đóng góp của lâm sàng giảm khi đổi cách chia fold. **WSI đổi dấu giữa các seed** (−0,0047, +0,0091, +0,0047), xác nhận không phân biệt được với 0. Nguồn: `prognosis_ablation_robustness.json`.
 - C-index ở đây tính gộp dự đoán của 5 fold nên không so trực tiếp với 0,6657 (trung bình theo fold) của bước chọn mô hình.
 - Tiên lượng chỉ trình bày xếp hạng nguy cơ tương đối (percentile), không phải xác suất sống còn, vì mô hình chưa đạt hiệu chuẩn.
 
@@ -139,7 +140,7 @@ Không đổi các quy tắc an toàn: MRI không đọc được vẫn trả th
 - Kết quả end-to-end [[ĐIỀN: nhận định ngắn: thấp hơn hay gần chỉ số theo mô-đun, vì sao]].
 - Tập đo MRI nhỏ (424 ảnh, trong đó chỉ phần không bị cờ gần trùng được tính là số chính thức), khoảng tin cậy còn rộng.
 - Nhãn tham chiếu XAI chưa phải nhãn bác sĩ.
-- Ablation chỉ dùng một cách chia fold (một seed chia fold).
+- Ablation đo trên 3 seed chia fold; độ lớn đóng góp của lâm sàng còn dao động (Δ từ −0,0377 đến −0,0180), nên báo dải thay vì một số.
 - Chưa có kiểm chứng ngoài tập dữ liệu công khai.
 
 ## 11. Khai báo sử dụng AI, mã nguồn và dữ liệu bên ngoài

@@ -2,6 +2,8 @@
 
 > Dành cho agent: làm lần lượt từng task, đánh dấu `- [x]` khi xong. Đọc `AGENTS.md` và `docs/hackathon/plan_chung.md` mục 2 (nhất là 2.2–2.9) trước. Tên kiểu, tên component, tên trường JSON ở đó là bắt buộc. Chỉ sửa file trong mục "Files" của task. Nhánh: `an/eval-ui`.
 
+> **Từ 10:00 (vòng 2): thêm các task A7–A10 ở `plan_vong2.md` mục 5**, làm trước A5. A5 dùng script của A8 để chụp ảnh cuối.
+
 **Mục tiêu:** trang `/evaluation` hiển thị bảng lỗi theo chặng, end-to-end, so sánh crop, XAI so với nhãn, kiểm trùng, ablation tiên lượng, đối soát số liệu, đánh giá của bác sĩ, kèm câu giới hạn; thẻ MRI cho bác sĩ chấm riêng từng phương pháp XAI.
 
 **Tech:** Next.js (app router, `"use client"`), TypeScript, Tailwind, `lucide-react`, client `api` từ `@/lib/api`.

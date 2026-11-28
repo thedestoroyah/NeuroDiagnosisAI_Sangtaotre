@@ -4,6 +4,8 @@
 
 > **Cập nhật 28/11 (Đạt): thay đổi so với bản đầu.** (1) Tập đo MRI chính là BRISC424 (spec G8), D1–D3 và D5 làm bằng notebook `notebooks/brisc424_mri/`, không bắt buộc đúng tên file trong plan, miễn JSON ra đúng khóa ở `plan_chung.md` mục 2. (2) **D4 (router và `metric_reconciliation.json`) đã do Đạt làm xong trên `main`, đừng viết lại.** (3) Nhánh chỉ chứa `notebooks/brisc424_mri/`, không đưa `Hackathon_chuan_bi/` hay file ngoài phạm vi vào repo.
 
+> **Từ 10:00 (vòng 2): phần việc còn lại của Đăng nằm ở `plan_vong2.md` mục 3 và thay các task D3, D5, D6 còn dở ở dưới.** Đăng chỉ giao dữ liệu, kiểm cờ trùng bằng mắt và trực sửa lỗi notebook.
+
 **Mục tiêu:** đo sai số dây chuyền MRI trên cùng 142 ảnh test, kiểm trùng dữ liệu, đo phân đoạn, và đưa kết quả ra `GET /evaluation/summary`.
 
 **Tech:** Python 3.10, numpy, opencv (`cv2`), PIL, FastAPI, pytest; mô hình nạp qua `TumorAnalysisPipeline` (`backend/ai_core/pipeline.py:104`).

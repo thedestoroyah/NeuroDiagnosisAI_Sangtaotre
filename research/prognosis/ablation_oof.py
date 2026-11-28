@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cv import GENE_CONFIGS, SEEDS, TRAIN_SPLITS, make_folds, select_top_variance_genes, with_rna  # noqa: E402
+from cv import FOLD_SEED, GENE_CONFIGS, SEEDS, TRAIN_SPLITS, make_folds, select_top_variance_genes, with_rna  # noqa: E402
 from ai_core.architectures.survival_net import c_index_score  # noqa: E402
 from survival_metrics import bootstrap_ci  # noqa: E402
 from train import ROOT, Patient, TrainConfig, _Run, load_patients, predict, select_split  # noqa: E402
@@ -144,6 +144,7 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--seeds", default=",".join(map(str, SEEDS)), help="vd 0,1,2,3,4 hoặc 0")
+    parser.add_argument("--fold-seed", type=int, default=FOLD_SEED, help="seed chia fold; đổi để kiểm độ vững")
     args = parser.parse_args()
     seeds = tuple(int(s) for s in args.seeds.split(","))
 
@@ -160,7 +161,7 @@ def main() -> None:
         encoded, _ = with_rna(patients, rna_matrix, rna_ids, columns, fit_rna)
         return encoded, len(columns)
 
-    preds = oof_predictions(patients, make_folds(rows), prepare_fold, seeds, EPOCHS, TrainConfig())
+    preds = oof_predictions(patients, make_folds(rows, seed=args.fold_seed), prepare_fold, seeds, EPOCHS, TrainConfig())
     # Lưu dự đoán trước khi tổng hợp để lỗi ở bước sau không làm mất công huấn luyện.
     np.savez(args.out.with_suffix(".preds.npz"), **preds)
     available = {"rna": np.array([p.pid in rna_ids for p in patients])}
@@ -170,9 +171,10 @@ def main() -> None:
         "schema_version": 1,
         "generated_at": datetime.now(timezone(timedelta(hours=7))).isoformat(timespec="seconds"),
         "protocol": (f"Out-of-fold 5 fold (make_folds), {GENE_CONFIG} gen, {EPOCHS} epoch, seed {list(seeds)}, "
-                     f"train+val {len(patients)} ca, không đọc tập test; C-index gộp dự đoán các fold"),
+                     f"train+val {len(patients)} ca, seed chia fold {args.fold_seed}, không đọc tập test; C-index gộp dự đoán các fold"),
         "n_patients": len(patients),
         "seeds": list(seeds),
+        "fold_seed": args.fold_seed,
         "c_index_full_all": round(_c_index_arrays(preds["full"], times, events), 4),
         "rows": ablation_rows(patients, preds, available=available),
     }
