@@ -14,4 +14,16 @@
 | Thử lại qua các phản hồi mô phỏng trong Chromium | Ngắt mạng hiện lỗi tải. HTTP 401 hiện thông báo hết phiên, nút thử lại và đăng nhập lại. Thử lại với HTTP 200 có `mri_e2e: null` hiện **Chưa có số liệu**. Cách xử lý 401 này chỉ áp dụng cho request summary. |
 | Kiểm kiểu, lint và định dạng số | `npx tsc --noEmit` đạt trong container frontend. ESLint đạt trên trang, các component và client evaluation mới. Kiểm định dạng tỷ lệ, khoảng tin cậy, Δ âm/dương, số 0 và giá trị thiếu đều đạt. |
 
-**Mốc kế tiếp:** A2 bổ sung các khối minh chứng bằng cùng hợp đồng dữ liệu. Đạt có thể review A1 độc lập trên nhánh này.
+## A2 · Sáu khối minh chứng trên trang đánh giá
+
+**Sẵn sàng cho Tích hợp 1.** Commit tính năng `ddd8577`, thực hiện và kiểm tra khoảng 08:22–08:25 ngày 28/11 trên Docker CPU. Mở [/evaluation?mock=1](http://localhost:3000/evaluation?mock=1) sau khi đăng nhập. Bên dưới kết quả end-to-end là sáu khối về crop ROI, XAI, điểm bác sĩ, kiểm trùng, ablation và đối soát. Mỗi khối có dòng nguồn và chế độ mock có nhãn dữ liệu minh họa.
+
+| Trường hợp nghiệm thu trong Chromium | Kết quả |
+|---|---|
+| Chế độ mock đầy đủ | Đủ 8 khối. Bảng crop có 3 hàng, XAI 3 phương pháp, kiểm trùng 4 cặp, ablation 4 mô thức, đối soát 6 chỉ số. Hai dòng 97,55% và 93,86% có nhãn “Rút”. Dòng đo lại lấy 87,07% từ chính fixture MRI. |
+| Lần lượt đặt `mri_e2e`, `segmentation`, `duplicates`, `prognosis_ablation`, `reconciliation` thành `null` | Đạt cả 5 trường hợp. Playwright thay phản hồi summary bằng JSON theo hợp đồng. Phần thiếu hiện “Chưa có số liệu”, các phần khác vẫn hiển thị. Ví dụ khi thiếu phân đoạn, còn hai hàng XAI theo MRI và đủ 4 cặp kiểm trùng. |
+| Trường hợp biên | 0 lượt bác sĩ hiện hướng dẫn chấm; Dice sau lọc bị thiếu và tỷ lệ có mẫu số 0 hiện “—”. Kiểm cả Δ âm, dương và hai cận có dấu trên cùng thang C-index. |
+| Màn hình 400 px | Sáu bảng cuộn ngang trong khung riêng, toàn trang vừa chiều rộng. |
+| Kiểm mã và hồi quy A1 | TypeScript, ESLint phần evaluation và smoke A1 đạt. Luồng từ menu qua nút **Xem dữ liệu minh họa** vẫn mở đúng bảng. |
+
+[Ảnh bảng XAI](anh/A2-xai-mock.png) · [Ảnh bảng đối soát](anh/A2-doi-soat-mock.png). Phần xác nhận giá trị thực tế từ backend thuộc A4. A3 tiếp tục với thao tác chấm riêng từng phương pháp trên thẻ MRI.
