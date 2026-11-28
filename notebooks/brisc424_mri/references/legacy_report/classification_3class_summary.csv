@@ -1,0 +1,2 @@
+accuracy,macro_precision,macro_recall,macro_f1,weighted_precision,weighted_recall,weighted_f1,mean_confidence,mean_inference_time_sec_per_image,num_images,evaluation_classes,log_loss,top2_accuracy,brier_score_multiclass
+0.9754601226993865,0.9763071895424836,0.974976836200636,0.9754321939840854,0.9759713701431494,0.9754601226993865,0.9755003423575782,0.9817030217749941,0.028956556273007708,326,"[""Glioma"", ""Meningioma"", ""Pituitary""]",0.10833486877396581,1.0,0.04702467624671788
