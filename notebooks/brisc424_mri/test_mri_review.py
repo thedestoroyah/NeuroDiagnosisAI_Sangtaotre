@@ -3,11 +3,12 @@ import ast
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import nbformat
 
-from evaluation_core import summarize_mri
+from evaluation_core import summarize_mri, read_reference_mask
 from mri_plan_reporting import duplicates_contract, mri_contract, segmentation_contract, export_mri_plan
 
 ROOT=Path(__file__).resolve().parent
@@ -33,6 +34,19 @@ def row(cid,label='glioma',detected=True,roi_ok=True):
 
 
 class MRIReviewTests(unittest.TestCase):
+    def test_reference_mask_stays_2d_when_ultralytics_patches_cv2(self):
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'mask.png'
+            expected=np.zeros((8,9),dtype=np.uint8)
+            expected[2:5,3:7]=255
+            Image.fromarray(expected).save(path)
+            with patch('cv2.imread',return_value=expected[:,:,None]):
+                actual=read_reference_mask(path)
+            self.assertEqual(actual.shape,(8,9))
+            np.testing.assert_array_equal(actual,expected)
+
     def setUp(self):
         self.rows=[row('a'),row('b',detected=False),row('c','pituitary',roi_ok=False),row('n1','normal',detected=False),row('n2','normal')]
         self.audit={'status':'DONE_FOR_SUPPLIED_DIRS','training_dirs_scanned':[{'directory':'det'},{'directory':'seg'}],

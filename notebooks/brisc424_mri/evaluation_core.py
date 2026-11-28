@@ -142,6 +142,12 @@ def _save_image(path, image):
         raise OSError(f"Không ghi được ảnh minh chứng: {path}")
 
 
+def read_reference_mask(path):
+    """Đọc nhãn H×W ổn định, không chịu tác động của bản vá cv2.imread từ Ultralytics."""
+    with Image.open(path) as mask_image:
+        return np.asarray(mask_image.convert("L")).copy()
+
+
 def run_mri(dataset, models, output, limit=None, run_xai=True, confidence=0.25, roi_iou=0.5):
     """Chạy cùng ảnh qua các chặng, lưu từng dòng và ảnh; lỗi ở chặng trước không bị loại khỏi mẫu số E2E."""
     dataset, output = Path(dataset), Path(output)
@@ -163,7 +169,9 @@ def run_mri(dataset, models, output, limit=None, run_xai=True, confidence=0.25, 
         for method in METHODS:
             row.update({f"{method}_status": "not_run", f"{method}_hit": None, f"{method}_energy": None})
         image = cv2.imread(str(dataset / case["image_path"]))
-        gt = cv2.imread(str(dataset / case["mask_path"]), cv2.IMREAD_GRAYSCALE)
+        # Ultralytics vá cv2.imread và có thể trả mask H×W×1 dù yêu cầu grayscale.
+        # PIL bảo đảm nhãn luôn H×W, tránh lỗi broadcast hoặc indexing ở segmentation/XAI.
+        gt = read_reference_mask(dataset / case["mask_path"])
         if image is None or gt is None:
             raise ValueError(f"Dataset đã kiểm nhưng không đọc được {cid}")
         _save_image(evidence / "00_original.jpg", image)
