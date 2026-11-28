@@ -59,7 +59,9 @@ Nhóm so ảnh xám bằng dHash 64 bit, Hamming ≤ 6 trên hai nguồn train �
 | Test phân đoạn | Train phân đoạn | 424 | 231 | 54,48% |
 | Test phân đoạn | Train phát hiện | 424 | 268 | 63,21% |
 
-Trên 424 ảnh BRISC, 272 ảnh bị gắn cờ gần trùng với ít nhất một nguồn train. Hai phép so dùng cùng tập ảnh BRISC nên không cộng các dòng. Trong 152 ảnh còn lại có 107 ảnh có u. Đối chiếu SHA-256 ghi nhận **0 ảnh trùng từng byte** với hai thư mục đã quét. Nén lại hay đổi kích thước có thể làm đổi SHA-256. Nguồn chi tiết: `training_overlap_audit.json` trong gói kết quả của Đăng, đã đối chiếu mã băm manifest với `input_provenance.json`.
+Ngưỡng sàng lọc dHash rộng (khoảng cách Hamming ≤ 6) gắn cờ 272/424 ảnh. Trong đó, 49 ảnh khớp chặt (≤ 2), gồm 4 ảnh có dHash giống hệt ảnh train (khoảng cách 0). SHA-256 cho kết quả 0 cặp trùng từng byte trong hai nguồn train đã quét. Mỗi ảnh chỉ được tính một lần theo khoảng cách nhỏ nhất tới ảnh train.
+
+Trong các ảnh có u, tỷ lệ đạt đầu-cuối là 26/40 (65,00%) ở nhóm khớp chặt, 110/179 (61,45%) ở nhóm khớp lỏng (Hamming 3–6) và 72/107 (67,29%) ở nhóm không bị cờ. Giao thức chọn nhóm không bị cờ làm tập chính trước khi chạy. Các nhóm có cơ cấu lớp khác nhau, nên chênh lệch điểm chưa xác định được ảnh hưởng của việc gần trùng. Nguồn: `duplicate_strength.json` và nhật ký `training_overlap_audit.json`.
 
 Trên 290 ảnh có u đã phát hiện, Dice trong ROI là 0,8097 và IoU là 0,7109. Khi loại 163 ảnh bị cờ so với train phân đoạn, 127 ảnh còn lại có Dice 0,8339 và IoU 0,7421. Trên toàn bộ 326 ảnh có u, Dice toàn ảnh tính ca bỏ sót bằng 0 là 0,7089. Nguồn: `segmentation_eval.json`.
 
@@ -76,7 +78,20 @@ Trên 290 ảnh có u đã phát hiện, Dice trong ROI là 0,8097 và IoU là 0
 | ROI lệch: IoU < 0,5 với hộp nhãn | 290 | 62 | 21,38% | 17,05%–26,46% |
 | Phân loại sai hoặc lỗi xử lý trên ROI đúng | 228 | 20 | 8,77% | 5,75%–13,16% |
 
-Trên 98 ảnh không u, 97 ảnh không có hộp được chuyển cho bác sĩ xác nhận. Trong 108 ảnh u tuyến yên (pituitary), 104 ảnh có hộp phát hiện và 65 hộp đạt ngưỡng IoU. Hộp nhãn BRISC bao toàn bộ mặt nạ. Cần xem ảnh gốc, mặt nạ và hộp dự đoán để giải thích phần chênh trước khi quy nguyên nhân cho mô hình.
+Trên 98 ảnh không u, 97 ảnh không có hộp được chuyển cho bác sĩ xác nhận. Trong 108 ảnh u tuyến yên (pituitary), 104 ảnh có hộp phát hiện và 65 hộp đạt ngưỡng IoU.
+
+Phân tích tọa độ của 62 ảnh có IoU dưới 0,5 cho thấy hộp YOLO phủ ít nhất 90% hộp nhãn ở 42 ảnh. Ở 4 ảnh, ít nhất 90% hộp YOLO nằm trong hộp nhãn. Có 7 ảnh chồng lấn một phần và 9 ảnh hoàn toàn không chồng lấn (7 glioma, 2 meningioma). Riêng u tuyến yên, hộp YOLO phủ ít nhất 90% hộp nhãn ở 37/39 ảnh lệch. Hộp nhãn BRISC được suy từ mặt nạ, nên độ rộng hộp có thể làm giảm IoU dù hai hộp cùng phủ vùng tổn thương.
+
+Claude (AI) đã xem bằng mắt 16/62 ảnh, gồm 8 glioma và 8 u tuyến yên. Trong 8 ảnh u tuyến yên đã xem, AI ghi nhận hộp dự đoán rộng hơn và cùng phủ tổn thương được đánh dấu. Mẫu xem không có meningioma và chưa được bác sĩ xác nhận. Nguồn: `roi_box_analysis.json` và [biên bản xem ảnh](roi_visual_review.md).
+
+### Kết quả khi thay đổi điều kiện định vị
+
+| Tập đánh giá (chỉ ảnh có u) | Đúng loại u và IoU ≥ 0,5 | Phát hiện và đúng loại u, bỏ ngưỡng IoU |
+| --- | --- | --- |
+| Tập chính, không bị cờ | 72/107 (67,29%) | 88/107 (82,24%) |
+| Toàn bộ 424 ảnh BRISC | 208/326 (63,80%) | 260/326 (79,75%) |
+
+Số chính thức dùng ngưỡng IoU ≥ 0,5 đã khóa trước khi chạy. Cột cuối chỉ cho biết kết quả thay đổi thế nào nếu bỏ ngưỡng vị trí; ảnh bỏ sót vẫn nằm trong mẫu số.
 
 ### Ảnh hưởng của cách cắt ROI lên phân loại
 
@@ -143,6 +158,9 @@ Nhận xét:
 Không đổi các quy tắc an toàn: MRI không đọc được vẫn trả thẻ đỏ và PDF bị từ chối; ca không u vẫn thẻ vàng chờ bác sĩ; tiên lượng vẫn chỉ hiển thị percentile.
 
 ## 10. Hạn chế còn lại
+
+- Ngưỡng dHash rộng có thể gắn cờ ảnh khác nhau nhưng giống về hình thức. Hai tệp có mã SHA-256 khác nhau vẫn có thể bắt nguồn từ cùng ảnh đã nén lại.
+- Tỷ lệ ROI lệch đo độ chồng khớp với hộp bao mặt nạ. Phân tích tọa độ bao phủ cả 62 ảnh; phần xem bằng mắt của AI chỉ bao phủ 16 ảnh. Kết quả khi bỏ ngưỡng IoU là phép so phụ.
 
 - Tỷ lệ đầu-cuối gồm cả ảnh bỏ sót và hộp lệch. Chỉ riêng nhóm hộp đạt ngưỡng, phân loại đúng 208/228 ảnh.
 - Tập đo MRI nhỏ (424 ảnh, trong đó chỉ phần không bị cờ gần trùng được tính là số chính thức), khoảng tin cậy còn rộng.
