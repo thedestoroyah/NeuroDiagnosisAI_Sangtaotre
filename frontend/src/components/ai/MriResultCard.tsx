@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { api, apiBaseUrl, resolveMediaUrl } from "@/lib/api";
 import {
   AlertTriangle,
@@ -119,6 +120,78 @@ function reviewStatusText(status?: string | null) {
   return "Chưa có review";
 }
 
+const XAI_RATING_METHODS = [
+  { key: "odam", label: "ODAM (phát hiện)" },
+  { key: "seg_eigen_cam", label: "Seg-Eigen-CAM (phân đoạn)" },
+  { key: "finer_cam", label: "Finer-CAM (phân loại)" },
+] as const;
+type XaiRatingKey = (typeof XAI_RATING_METHODS)[number]["key"];
+
+/** Hiện điểm theo phương pháp cho một ảnh MRI và gửi lựa chọn của người dùng đến API. */
+function XaiRatingPanel({ imageId, available }: {
+  imageId: number | string;
+  available: Record<XaiRatingKey, boolean>;
+}) {
+  const [ratings, setRatings] = useState<Partial<Record<XaiRatingKey, number>>>({});
+  const [submittingMethod, setSubmittingMethod] = useState<XaiRatingKey | null>(null);
+  const [failedMethod, setFailedMethod] = useState<XaiRatingKey | null>(null);
+  const requestInFlight = useRef(false);
+
+  async function handleRating(method: XaiRatingKey, star: number) {
+    // Chặn lần bấm thứ hai ngay cả trước khi React cập nhật thuộc tính disabled.
+    if (requestInFlight.current || !available[method]) return;
+    requestInFlight.current = true;
+    setSubmittingMethod(method);
+    setFailedMethod(null);
+    try {
+      await api.post(`/records/analysis/image/${imageId}/validate`, { rating: star, heatmap_method: method });
+      setRatings((previous) => ({ ...previous, [method]: star }));
+    } catch {
+      setFailedMethod(method);
+    } finally {
+      requestInFlight.current = false;
+      setSubmittingMethod(null);
+    }
+  }
+
+  return (
+    <section aria-label="Bác sĩ đánh giá XAI" className="space-y-3 rounded-lg border border-slate-700 bg-slate-800/50 p-4">
+      <h3 className="text-sm font-semibold text-slate-100">
+        Bác sĩ đánh giá XAI: vùng nổi bật có trùng vùng u không? (1 = không, 5 = trùng hoàn toàn)
+      </h3>
+      {XAI_RATING_METHODS.map(({ key, label }) => (
+        <div key={key} role="group" aria-label={label} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="w-48 text-sm text-slate-200">{label}</span>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                aria-label={`${label}: ${star} sao`}
+                aria-pressed={ratings[key] === star}
+                disabled={submittingMethod !== null || !available[key]}
+                onClick={() => handleRating(key, star)}
+                className={`h-7 w-7 rounded-full text-sm disabled:opacity-60 ${(ratings[key] ?? 0) >= star
+                  ? "bg-amber-500 text-amber-950"
+                  : "bg-slate-700 text-slate-200 hover:bg-slate-600"}`}
+              >★</button>
+            ))}
+          </div>
+          <span role="status" className="text-xs text-slate-300">
+            {!available[key] ? "Chưa có bản đồ" : submittingMethod === key ? "Đang gửi…"
+              : failedMethod === key ? "Lưu thất bại. Bấm sao để thử lại."
+              : ratings[key] ? "Đã ghi nhận" : "Chưa đánh giá"}
+          </span>
+        </div>
+      ))}
+      <p className="text-xs text-slate-300">
+        Công cụ hỗ trợ, không phải công cụ chẩn đoán độc lập.{" "}
+        <Link href="/evaluation" className="text-teal-400 underline">Xem đánh giá lâm sàng</Link>
+      </p>
+    </section>
+  );
+}
+
 export default function MriResultCard({
   title = "Kết quả MRI AI",
   result,
@@ -133,9 +206,6 @@ export default function MriResultCard({
   compact = false,
 }: Props) {
   const [previewImage, setPreviewImage] = useState<ImagePreviewState | null>(null);
-  const [activeHeatmap, setActiveHeatmap] = useState<"gradcam" | "gradcam++" | "layercam">("gradcam");
-  const [rating, setRating] = useState<number | null>(null);
-  const [submittingRating, setSubmittingRating] = useState(false);
   const [currentSlice, setCurrentSlice] = useState<number>(result?.key_slice_index ?? 0);
   const [aiExplanation, setAiExplanation] = useState<string | null>(result?.classification_xai_explanation ?? null);
   const [explainingXai, setExplainingXai] = useState(false);
@@ -155,32 +225,10 @@ export default function MriResultCard({
     review_action: result?.review_action,
   });
 
-  // suppress unused warning — activeHeatmap is used conceptually for UX state
-  void activeHeatmap;
-
   const getSliceUrl = (index: number) => {
     if (!result?.image_id) return "";
     return resolveMediaUrl(`/records/analysis/image/${result.image_id}/slice/${index}`) ||
       `${apiBaseUrl()}/records/analysis/image/${result.image_id}/slice/${index}`;
-  };
-
-  const handleRating = async (star: number) => {
-    if (!result?.image_id || submittingRating) return;
-    setSubmittingRating(true);
-    try {
-      await api.post(`/records/analysis/image/${result.image_id}/validate`, {
-        rating: star,
-        heatmap_method: activeHeatmap,
-      });
-      setRating(star);
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: { detail?: string } }; message?: string };
-      console.error("Failed to submit rating:", err.response?.data || err.message);
-      const detail = err.response?.data?.detail || "Lỗi khi lưu đánh giá. Vui lòng thử lại.";
-      alert(detail);
-    } finally {
-      setSubmittingRating(false);
-    }
   };
 
   useEffect(() => {
@@ -639,6 +687,14 @@ export default function MriResultCard({
                     </div>
                   )}
 
+                  {!noTumorDetected && result?.image_id != null && (detectionXaiUrl || segmentationXaiUrl || classificationXaiUrl) && (
+                    <XaiRatingPanel
+                      key={result.image_id}
+                      imageId={result.image_id}
+                      available={{ odam: !!detectionXaiUrl, seg_eigen_cam: !!segmentationXaiUrl, finer_cam: !!classificationXaiUrl }}
+                    />
+                  )}
+
                   {(explainingXai || explanationError || aiExplanation) && (
                     <div className="p-4 bg-teal-500/10 rounded-lg border border-teal-500/20">
                       <div className="text-[11px] uppercase tracking-widest text-teal-500 font-bold mb-2">Giải thích</div>
@@ -786,27 +842,6 @@ export default function MriResultCard({
                         </div>
                       </div>
 
-                      {/* Clinical Plausibility Score */}
-                      <div className="p-3 bg-slate-800/50 rounded-lg border border-slate-700">
-                        <div className="text-[11px] text-slate-400 mb-1">Đánh giá tính hợp lý lâm sàng (Sanity Check):</div>
-                        <div className="flex gap-1 items-center">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              onClick={() => handleRating(star)}
-                              disabled={submittingRating}
-                              className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold transition-all ${
-                                rating && rating >= star
-                                  ? "bg-amber-500 text-amber-950"
-                                  : "bg-slate-700 text-slate-400 hover:bg-slate-600"
-                              }`}
-                            >
-                              ★
-                            </button>
-                          ))}
-                          <span className="text-xs text-slate-500 ml-2">{rating ? "Đã ghi nhận" : "Chưa đánh giá"}</span>
-                        </div>
-                      </div>
                     </div>
                   )}
 
