@@ -9,7 +9,7 @@ Nộp làm "Link minh chứng cải tiến". Mọi số liệu lấy từ `backe
 | # | Đã đổi gì | Vì sao | Bằng chứng |
 |---|---|---|---|
 | 1 | Đo end-to-end trên 142 ảnh test, có bảng lỗi theo từng chặng | Chỉ số từng mô-đun không cho biết sai số tích lũy của cả dây chuyền | `mri_e2e_summary.json`; ảnh `01_evaluation_top.png` |
-| 2 | Đối soát số liệu: giữ 97,46%, rút 97,55% và 93,86% | Hai con số DenseNet khác nhau, hai con số không truy được nguồn | `metric_reconciliation.json`; ảnh `05_evaluation_reconciliation.png`; `README.md` |
+| 2 | Đối soát số liệu: 97,46% (chỉ test) và 97,55% (valid+test) đã giải thích được, rút 93,86% | Hai con số DenseNet đo trên hai tập khác nhau; 93,86% không truy được nguồn | `metric_reconciliation.json`; ảnh `05_evaluation_reconciliation.png`; `README.md` |
 | 3 | Kiểm trùng theo pixel giữa train và test của ba mô hình | Bộ phân đoạn có 91/99 tên ảnh gốc của test nằm trong train (kiểm theo tên) | `duplicates.json`; `segmentation_eval.json`; ảnh `04_evaluation_dup_ablation.png` |
 | 4 | So sánh ba cách cắt ROI | Notebook cắt theo hộp nhãn nới 15%, sản phẩm cắt theo hộp YOLO không nới | `mri_e2e_summary.json` (`classification_by_crop`); ảnh `03_evaluation_crop_xai.png` |
 | 5 | Ablation tiên lượng out-of-fold, ghép cặp trên đúng ca có mô thức | Ablation cũ tắt WSI trên cả 135 ca test trong khi chỉ 24 ca có WSI; tập test đã khóa | `prognosis_ablation.json`; commit `019aa33`, `95751ff`, `712bc9c` |
@@ -22,7 +22,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 ## 2. Kịch bản demo (khoảng 5 phút)
 
 1. **Mở `/evaluation`.** Đọc câu giới hạn. Chỉ bảng lỗi theo chặng: [[ĐIỀN: mất bao nhiêu ảnh ở phát hiện, ở ROI, ở phân loại]]. Đọc accuracy end-to-end kèm khoảng tin cậy: [[ĐIỀN]].
-2. **Khối "Đối soát số liệu".** 97,46% (notebook, 118 ROI cắt theo hộp nhãn) khác 97,55% (báo cáo, 326 ROI, không truy được nguồn). Số đo lại trên chính sản phẩm là [[ĐIỀN]].
+2. **Khối "Đối soát số liệu".** 97,46% (notebook, 118 ROI cắt theo hộp nhãn) khác 97,55% (báo cáo, 326 ảnh có u của valid+test gộp, không độc lập vì valid dùng chọn checkpoint). Số đo lại trên chính sản phẩm là [[ĐIỀN]].
 3. **Khối "So sánh cách cắt ROI".** Cùng mô hình phân loại, đổi cách cắt thì accuracy từ [[ĐIỀN]] xuống [[ĐIỀN]].
 4. **Khối "Kiểm trùng dữ liệu".** Bộ phân đoạn có [[ĐIỀN]] ảnh test gần trùng train; Dice từ [[ĐIỀN]] còn [[ĐIỀN]] sau khi loại.
 5. **Khối "Tiên lượng khi bỏ mô thức".** Bỏ RNA giảm 0,0988 C-index (178 ca), bỏ MRI giảm 0,0636 (730 ca), bỏ lâm sàng giảm 0,0377 (764 ca), bỏ WSI không phân biệt được với 0 (151 ca).
@@ -33,7 +33,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 
 | Hội đồng hỏi | Trả lời |
 |---|---|
-| "97,55% là sai à?" | "Chúng em không truy được notebook tạo ra con số đó nên rút khỏi báo cáo. Con số tái tạo được là 97,46% trên 118 ROI cắt theo hộp nhãn. Đó là trần trên của bộ phân loại, không phải hiệu năng của cả hệ thống." |
+| "97,55% là sai à?" | "Không sai nhưng đo trên tập khác. 97,55% là 318/326 ảnh có u của tập valid+test gộp; valid đã dùng để chọn checkpoint nên số hơi lạc quan. 97,46% là riêng tập test, 118 ROI. Cả hai cắt ROI theo hộp nhãn nên là trần trên của bộ phân loại, không phải hiệu năng của cả hệ thống." |
 | "Vậy hệ thống chính xác bao nhiêu?" | "Trên 142 ảnh test, đúng đầu-cuối [[ĐIỀN]], khoảng tin cậy [[ĐIỀN]]. Phần lớn sai số đến từ [[ĐIỀN: chặng nào]]." |
 | "Có rò rỉ dữ liệu không?" | "Bộ phát hiện không trùng giữa train và test. Bộ phân đoạn có [[ĐIỀN]] ảnh test gần trùng train nên Dice 93,91% ban đầu bị thổi phồng; chúng em báo cả hai số." |
 | "Đơn vị là bệnh nhân hay ảnh?" | "Là ảnh. Bộ dữ liệu MRI công khai không có mã bệnh nhân nên không loại trừ được hai ảnh của cùng một người ở hai tập. Ablation tiên lượng thì ghép cặp theo bệnh nhân vì bộ đó có mã." |

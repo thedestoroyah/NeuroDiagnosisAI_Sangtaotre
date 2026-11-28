@@ -150,7 +150,7 @@ Buổi tập cho thấy test đơn vị bỏ sót lỗi bố cục PDF và lỗi
   2. `02_evaluation_mobile.png`: cùng trang ở 400 px, bảng cuộn ngang, không tràn.
   3. `03_evaluation_crop_xai.png`: khối crop và XAI.
   4. `04_evaluation_dup_ablation.png`: khối kiểm trùng và ablation.
-  5. `05_evaluation_reconciliation.png`: bảng đối soát, có nhãn "Rút" cho 97,55% và 93,86%.
+  5. `05_evaluation_reconciliation.png`: bảng đối soát, có nhãn "Cảnh báo" cho 97,55% và "Rút" cho 93,86% (số liệu thật; fixture mock có thể khác).
   6. `06_mri_card_xai_rating.png`: thẻ MRI ca có u với 3 hàng sao và link "Xem đánh giá lâm sàng".
   7. `07_yellow_card_negative.png`: ca `DEMO-KHONG-U`, thẻ vàng chờ bác sĩ.
   8. `08_red_card_unreadable.png`: ca `DEMO-MRI-LOI`, thẻ đỏ.
