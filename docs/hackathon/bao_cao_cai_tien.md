@@ -3,7 +3,7 @@ title: "NeuroDiagnosis AI: Đánh giá lâm sàng đầu-cuối và thống nh�
 subtitle: "Báo cáo cải tiến, Chặng 2 Sáng tạo trẻ, 28/11/2026"
 ---
 
-> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu trong báo cáo đo trên bộ dữ liệu công khai (Roboflow, TCGA/CPTAC/IvyGAP), đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
+> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu trong báo cáo đo trên bộ dữ liệu công khai (Roboflow, BRISC 2025, TCGA/CPTAC/IvyGAP), đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
 
 ## 1. Vấn đề và phạm vi
 
@@ -19,7 +19,7 @@ Phạm vi cải tiến: đo lại, đối soát và hiển thị minh bạch. Nh
 
 | Nội dung | Quy ước |
 |---|---|
-| Tập đo MRI | Tập `test` của bộ Brain-Tumor-Detection v2 (Roboflow, CC BY 4.0): 142 ảnh, trong đó 116 ảnh có u (118 hộp) và 26 ảnh không u |
+| Tập đo MRI | BRISC424: 424 ảnh chọn từ BRISC 2025 (seed 42): 116 glioma, 102 meningioma, 108 pituitary, 98 không u. Số chính thức lấy từ tập con đã loại ảnh gần trùng ảnh huấn luyện; báo thêm toàn bộ 424 ảnh kèm cảnh báo |
 | Tập đo phân đoạn | Tập `test` của bộ SegmentationTumor v4 (Roboflow, CC BY 4.0): 106 ảnh có mặt nạ |
 | Ngưỡng | YOLO conf 0,25; ROI đúng khi IoU ≥ 0,5; ảnh gần trùng khi khoảng cách Hamming dHash 64 bit ≤ 6 |
 | Khoảng tin cậy | Wilson 95% cho tỷ lệ; bootstrap 1000 mẫu (seed 0) cho chênh lệch C-index |
@@ -36,7 +36,7 @@ Mọi con số trong báo cáo lấy từ các file `backend/evaluation/results/
 | Accuracy end-to-end | 93,86% | Không rõ | Báo cáo chặng trước, README | **Rút**: giá trị 0,9386 duy nhất tìm thấy là Dice huấn luyện của DynUNet ở epoch 17 |
 | DynUNet Dice | 93,91% | Tập test SegmentationTumor v4 | `unetsegmentation.ipynb`, ô 11 | **Cảnh báo** rò rỉ dữ liệu (mục 4) |
 | DynUNet Dice | 92,77% | 326 ảnh có u của valid+test gộp, DynUNet so với mask nhãn ở không gian 256 | Báo cáo chặng trước, README; `legacy_report/segmentation_summary.csv` | **Giữ có điều kiện**: truy được nguồn, không độc lập, ROI theo mask nhãn |
-| Accuracy end-to-end (đo lại) | [[ĐIỀN: accuracy và KTC từ mri_e2e_summary.json]] | 142 ảnh test | `mri_e2e_summary.json` | Số chính thức mới |
+| Accuracy end-to-end (đo lại) | [[ĐIỀN: accuracy và KTC của tập con sạch (clean_subset) trong mri_e2e_summary.json]] | BRISC424, tập con loại ảnh gần trùng train | `mri_e2e_summary.json` | Số chính thức mới |
 
 Hai điều kiện giải thích vì sao 97,46% không phải hiệu năng của sản phẩm:
 
@@ -60,7 +60,7 @@ DynUNet: Dice trên tất cả ảnh [[ĐIỀN: dice_mean]], sau khi loại ản
 
 ## 5. Kết quả end-to-end và bảng lỗi theo từng chặng
 
-Chạy đúng như sản phẩm: ảnh vào, YOLO (ra hộp), cắt ROI, DynUNet, DenseNet169, nhãn ra, trên 142 ảnh của tập test.
+Chạy đúng như sản phẩm: ảnh vào, YOLO (ra hộp), cắt ROI, DynUNet, DenseNet169, nhãn ra, trên tập BRISC424 (424 ảnh).
 
 | Chặng | Số ảnh vào | Số lỗi | Tỷ lệ | KTC 95% |
 |---|---:|---:|---:|---|
@@ -137,7 +137,7 @@ Không đổi các quy tắc an toàn: MRI không đọc được vẫn trả th
 ## 10. Hạn chế còn lại
 
 - Kết quả end-to-end [[ĐIỀN: nhận định ngắn: thấp hơn hay gần chỉ số theo mô-đun, vì sao]].
-- Tập đo MRI nhỏ (142 ảnh), khoảng tin cậy còn rộng.
+- Tập đo MRI nhỏ (424 ảnh, trong đó chỉ phần không bị cờ gần trùng được tính là số chính thức), khoảng tin cậy còn rộng.
 - Nhãn tham chiếu XAI chưa phải nhãn bác sĩ.
 - Ablation chỉ dùng một cách chia fold (một seed chia fold).
 - Chưa có kiểm chứng ngoài tập dữ liệu công khai.

@@ -44,7 +44,7 @@
     {
       "metric": "Accuracy end-to-end (đo lại)",
       "value": "xem mri_e2e_summary.json",
-      "population": "142 ảnh test Brain-Tumor-Detection v2",
+      "population": "BRISC424 (424 ảnh); số chính thức lấy từ tập con đã loại ảnh gần trùng train (clean_subset)",
       "source": "backend/evaluation/results/mri_e2e_summary.json",
       "status": "Số chính thức mới",
       "status_kind": "new"
