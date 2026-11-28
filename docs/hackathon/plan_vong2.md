@@ -62,7 +62,7 @@ Nhánh An có commit trùng nội dung với `main` nhưng khác mã băm (An sa
 
 **Thử triển khai Vercel sớm (20 phút, trước 11:00).** Sản phẩm chạy thử là link HTTPS mà giám khảo mở, nên trang `/evaluation` phải lên được bản công khai. Việc này không để đến 13:00: push `main`, chờ Vercel build từ `main`, mở `<link Vercel>/evaluation`, xác nhận trang tải được số liệu qua tunnel (`neuro-demo-up`). Nếu build lỗi TypeScript hay ESLint thì báo An ngay.
 
-**Điền báo cáo:** 29 chỗ `[[ĐIỀN]]` trong `bao_cao_cai_tien.md` và `minh_chung.md`; kiểm bằng lệnh `grep` ở cuối `minh_chung.md`.
+**Điền báo cáo:** 29 chỗ chờ điền trong `bao_cao_cai_tien.md` và `minh_chung.md`; kiểm bằng lệnh `grep` ở cuối `minh_chung.md`.
 
 ## 5. Việc của An (mỗi task tự đủ, làm lần lượt)
 
