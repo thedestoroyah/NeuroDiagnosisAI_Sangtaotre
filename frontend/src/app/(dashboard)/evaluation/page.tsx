@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { isAxiosError } from "axios";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LimitationsBanner } from "@/components/evaluation/LimitationsBanner";
 import { StageErrorTable } from "@/components/evaluation/StageErrorTable";
@@ -11,6 +10,7 @@ import { XaiAgreementTable } from "@/components/evaluation/XaiAgreementTable";
 import { ExpertXaiPanel } from "@/components/evaluation/ExpertXaiPanel";
 import { DuplicatesPanel } from "@/components/evaluation/DuplicatesPanel";
 import { PrognosisAblationTable } from "@/components/evaluation/PrognosisAblationTable";
+import { AblationForestPlot } from "@/components/evaluation/AblationForestPlot";
 import { ReconciliationTable } from "@/components/evaluation/ReconciliationTable";
 import { EVALUATION_LIMITATIONS, MOCK_EVALUATION_SUMMARY } from "@/components/evaluation/mockSummary";
 import type { EvaluationSummary } from "@/components/evaluation/types";
@@ -58,6 +58,7 @@ function Results({ summary, mock = false }: { summary: EvaluationSummary; mock?:
         <DuplicatesPanel duplicates={summary.duplicates} segmentation={summary.segmentation} />
       </EvidenceCard>
       <EvidenceCard title="Tiên lượng khi bỏ từng mô thức" source={resultsDir + "prognosis_ablation.json"} mock={mock}>
+        {summary.prognosis_ablation && <AblationForestPlot data={summary.prognosis_ablation} />}
         <PrognosisAblationTable data={summary.prognosis_ablation} />
       </EvidenceCard>
       <EvidenceCard title="Đối soát số liệu" source={resultsDir + "metric_reconciliation.json · " + mriSource} mock={mock}>
@@ -96,12 +97,10 @@ function LiveResults() {
       {state.status === "loading" ? <p role="status">Đang tải kết quả đánh giá…</p> : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
           <p role="alert">{state.httpStatus === 401 ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
-            : state.httpStatus === 404 ? "Chưa có kết quả đánh giá từ máy chủ. Bạn có thể mở bảng minh họa."
+            : state.httpStatus === 404 ? "Chưa có kết quả đánh giá từ máy chủ."
             : "Không tải được kết quả đánh giá. Vui lòng thử lại."}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {state.httpStatus === 401
-              ? <button type="button" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600" onClick={logout}>Đăng nhập lại</button>
-              : <Link href="/evaluation?mock=1" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600">Xem dữ liệu minh họa</Link>}
+            {state.httpStatus === 401 && <button type="button" className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-600" onClick={logout}>Đăng nhập lại</button>}
             <button type="button" className="rounded-lg border border-slate-700 px-4 py-2 hover:bg-slate-800"
               onClick={() => { setState({ status: "loading" }); setAttempt(value => value + 1); }}>
               Thử lại

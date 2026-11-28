@@ -23,8 +23,8 @@ export function ReconciliationTable({ data, e2e }: { data: { rows: Reconciliatio
           </tr></thead>
         <tbody>{data.rows.map(row => {
           const [label, color] = statuses[row.status_kind];
-          const value = row.status_kind === "new" && row.value.startsWith("xem") && e2e
-            ? formatPct(e2e.end_to_end.accuracy) : row.value;
+          const value = row.value.startsWith("xem") && e2e
+            ? formatPct(e2e.clean_subset?.accuracy ?? e2e.end_to_end.accuracy) : row.value;
           return <tr key={row.metric + "/" + row.value}>
             <th scope="row">{row.metric}</th><td>{value}</td><td>{row.population}</td>
             <td className="break-words [overflow-wrap:anywhere]">{row.source}</td>

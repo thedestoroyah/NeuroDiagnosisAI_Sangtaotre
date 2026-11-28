@@ -1,4 +1,5 @@
 import { formatCi, formatPct } from "./format";
+import { StageFunnel } from "./StageFunnel";
 import type { MriE2eSummary } from "./types";
 
 const tableStyle = "w-full text-right text-sm tabular-nums text-slate-200 [&_th]:px-4 [&_th]:py-3 [&_td]:px-4 [&_td]:py-3 [&_thead]:bg-slate-800 [&_thead]:text-slate-300 [&_tbody_tr]:border-t [&_tbody_tr]:border-slate-800";
@@ -19,6 +20,7 @@ export function StageErrorTable({ data }: { data: MriE2eSummary | null }) {
           <p className="mt-3 text-sm text-slate-300">{data.end_to_end.n_normal_to_review}/{data.end_to_end.n_normal} ảnh không u được chuyển bác sĩ xác nhận (thẻ vàng).</p>
 
           <h3 id="evaluation-stages" className="mb-3 mt-6 font-semibold text-slate-100">Lỗi theo chặng</h3>
+          <StageFunnel data={data} />
           <div className="overflow-x-auto rounded-lg border border-slate-800">
             <table aria-labelledby="evaluation-stages" className={tableStyle + " min-w-[580px]"}>
               <thead><tr>

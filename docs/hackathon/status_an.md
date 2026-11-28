@@ -1,5 +1,16 @@
 # Quốc An · Bàn giao frontend
 
+## A4 · Nghiệm thu với API trên PostgreSQL
+
+Đã kiểm bằng Chromium trên Docker CPU sau khi lấy `main` ở `6365959`. Trang `/evaluation` gọi API có đăng nhập và nhận HTTP 200. Hai khối tiên lượng và đối soát khớp với tệp JSON tương ứng. Bảng tiên lượng hiện bốn mô thức. Bảng đối soát ghi “Cảnh báo” cho 97,55% và “Rút” cho 93,86%. API hiện trả `null` cho MRI đầu-cuối, phân đoạn và kiểm trùng. Khi có các tệp này, cần đối chiếu số MRI thật trước khi chụp bộ ảnh A5.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Câu giới hạn trên trang thật và trang mock | Cả hai khớp nguyên văn API và có BRISC 2025. |
+| Dòng đối soát đo lại | Với dữ liệu minh họa, hiển thị 87,50% của tập con sạch. Mô phỏng thiếu tập con sạch cho 87,07% của toàn tập; tập con sạch có accuracy bằng 0 cho 0,00%. Khi API thật chưa có MRI, dòng này giữ tham chiếu tệp nguồn. |
+| Chấm một sao Finer-CAM trên ảnh demo số 6 rồi mở trang đánh giá | Tổng số lượt tăng 7 → 8 và Finer-CAM tăng 3 → 4. Đã xóa đúng lượt thử ID 8. Sau khi tải lại, API và giao diện trở về tổng 7 và Finer-CAM 3; toàn bộ thống kê API khớp trước khi chấm. |
+| Kiểm mã | TypeScript và ESLint hai tệp frontend của A4 đều đạt. |
+
 ## A1 · Trang đánh giá lâm sàng
 
 **Đã nghiệm thu trên Docker CPU, ngày 28/11/2026.** Nhánh `an/eval-ui`, commit tính năng `a3709b0`. An thực hiện và kiểm tra từ khoảng 08:11 đến 08:16 (GMT+7).
