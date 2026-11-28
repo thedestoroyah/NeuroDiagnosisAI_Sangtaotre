@@ -32,10 +32,10 @@ Mọi con số trong báo cáo lấy từ các file `backend/evaluation/results/
 | Chỉ số | Giá trị | Tập đo | Nguồn | Kết luận |
 |---|---|---|---|---|
 | DenseNet169 accuracy | 97,46% | 118 ROI cắt theo hộp nhãn nới 15%, tập test Roboflow | `densenet169.ipynb`, ô 9 (115/118 đúng) | Giữ, là trần trên của bộ phân loại |
-| DenseNet169 accuracy | 97,55% | 326 ROI, không rõ tập | Báo cáo chặng trước, README, slide | **Rút**: không truy được notebook nguồn |
+| DenseNet169 accuracy | 97,55% | 326 ảnh có u của Roboflow valid+test gộp (424 ảnh), ROI theo hộp nhãn | Báo cáo chặng trước, README, slide; file dự đoán `legacy_report/classification_3class_predictions.csv` (318/326 đúng) | **Giữ có điều kiện**: truy được nguồn nhưng không độc lập, vì valid đã dùng chọn checkpoint |
 | Accuracy end-to-end | 93,86% | Không rõ | Báo cáo chặng trước, README | **Rút**: giá trị 0,9386 duy nhất tìm thấy là Dice huấn luyện của DynUNet ở epoch 17 |
 | DynUNet Dice | 93,91% | Tập test SegmentationTumor v4 | `unetsegmentation.ipynb`, ô 11 | **Cảnh báo** rò rỉ dữ liệu (mục 4) |
-| DynUNet Dice | 92,77% | 326 ROI, không rõ tập | Báo cáo chặng trước, README | **Rút**: không truy được notebook nguồn |
+| DynUNet Dice | 92,77% | 326 ảnh có u của valid+test gộp, DynUNet so với mask nhãn ở không gian 256 | Báo cáo chặng trước, README; `legacy_report/segmentation_summary.csv` | **Giữ có điều kiện**: truy được nguồn, không độc lập, ROI theo mask nhãn |
 | Accuracy end-to-end (đo lại) | [[ĐIỀN: accuracy và KTC từ mri_e2e_summary.json]] | 142 ảnh test | `mri_e2e_summary.json` | Số chính thức mới |
 
 Hai điều kiện giải thích vì sao 97,46% không phải hiệu năng của sản phẩm:

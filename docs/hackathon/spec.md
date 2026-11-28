@@ -19,7 +19,7 @@
 
 1. **97,46% là của notebook, 97,55% là của báo cáo; hai tập khác nhau.**
    - `BrainTumor_Research_2025/02_SourceCode/DenseNet169/densenet169.ipynb` (trong zip Drive `BrainTumor_Research_2025-20261119T141747Z-1-001.zip`), ô 9: `Test Acc: 0.9746` trên **118 ROI** cắt theo **hộp nhãn thật** (nới 15%) của tập test bộ `Brain-Tumor-Detection v2` (Roboflow), 3 lỗi, ma trận nhầm `[[39,1,0],[0,34,1],[0,1,42]]`.
-   - Báo cáo `Nhóm5_ENIAC_TDTU5.pdf` mục 8.1.1, `README.md` dòng 357 và 397, slide 1 và 7: 97,55% trên **326 ROI**, 8 lỗi. Không tìm thấy notebook nào tạo ra tập 326 ROI này.
+   - Báo cáo `Nhóm5_ENIAC_TDTU5.pdf` mục 8.1.1, `README.md` dòng 357 và 397, slide 1 và 7: 97,55% trên **326 ROI**, 8 lỗi. Nguồn đã được Đăng truy ra (`notebooks/brisc424_mri/references/legacy_report/`, nhánh `dang/brisc424-mri-review`): 318/326 ảnh có u trên **Roboflow valid + test gộp (424 ảnh: 326 có u, 98 không u)**, ROI cắt theo hộp nhãn. Số 97,46% là riêng tập test (118 ROI). Hai số khác nhau vì tập đo khác nhau, và 97,55% **không độc lập** vì valid đã dùng để chọn checkpoint. (Phiên bản đầu của spec này ghi "không truy được nguồn", đã sửa sau khi Đăng tìm ra.)
    - `README.md` dòng 357 ghi end-to-end 93,86%. Con số 0,9386 duy nhất tìm được trong các notebook là **Dice train** của DynUNet ở epoch 17 (`unetsegmentation.ipynb` ô 11). Không notebook nào tính accuracy end-to-end. Vì vậy 93,86% chưa có nguồn.
    - Trọng số app `backend/ai_core/weights/densenet169_weights.pth` có md5 `0b9ea4c1…` **trùng** với `best_densenet169_roi_3class.pth` của notebook, tức app đang chạy đúng mô hình của notebook.
 2. **Lệch giữa huấn luyện và triển khai ở bước crop.** Notebook cắt ROI theo hộp nhãn và nới 15% (`ROI_MARGIN = 0.15`). App cắt đúng theo hộp YOLO, không nới (`TumorAnalysisPipeline.crop_image`, `backend/ai_core/pipeline.py:907`). Con số 97,46% vì vậy là trần trên, không phải hiệu năng của app.
@@ -50,7 +50,7 @@
 |---|---|
 | Huấn luyện lại YOLO, DynUNet, DenseNet | Đề yêu cầu đo, không yêu cầu cải tiến mô hình. GPU 4 GB và 6 giờ không đủ để huấn luyện và đánh giá lại một cách nghiêm túc. |
 | Đánh giá lại tiên lượng trên tập test | Đã dùng 2 lần, bị khóa (AGENTS.md). R6 đo out-of-fold trên train+val. |
-| Tái tạo con số 97,55% trên 326 ROI | Không có notebook nguồn. Ghi rõ là "chưa truy được nguồn, rút khỏi báo cáo, thay bằng số đo lại". |
+| Tái chạy con số 97,55% trên 326 ROI | Đã truy được nguồn từ file dự đoán cũ của Đăng, không cần chạy lại. Ghi rõ là số trên valid+test, không độc lập; số chính thức mới là số đo lại. |
 | Thu nhãn của bác sĩ thật trong giờ thi | Không có bác sĩ tại chỗ (giả định G3). Dùng mask và hộp chú thích của bộ dữ liệu làm nhãn tham chiếu và nói thẳng nó là gì. Kênh chấm điểm của bác sĩ được sửa để dùng được ngay sau cuộc thi. |
 | Đổi luồng an toàn (thẻ đỏ, thẻ vàng, percentile) | Đề không đụng tới. Phần đo chạy ngoài luồng phục vụ bệnh nhân. |
 | Đổi `crop_image` sang nới 15% trong app | Chỉ làm nếu thỏa luật quyết định ở mục 6 (task tùy chọn D7). Mặc định không đổi. |
@@ -128,5 +128,5 @@
 **Điểm yếu còn lại, cách nói thẳng:**
 - "Đơn vị là ảnh, không phải bệnh nhân; bộ dữ liệu không có mã bệnh nhân nên không loại trừ được hai ảnh cùng một người ở hai tập khác nhau. Kiểm trùng pixel chỉ bắt được ảnh gần như y hệt."
 - "Nhãn tham chiếu cho XAI là chú thích của bộ dữ liệu công khai, chưa phải nhãn bác sĩ. Kênh để bác sĩ chấm từng phương pháp đã sửa xong. Đến lúc này có n đánh giá." (n đọc trên trang.)
-- "97,55% trên 326 ROI chúng em không truy được notebook nguồn nên rút khỏi báo cáo. Con số tái tạo được là 97,46% trên 118 ROI theo hộp nhãn. Đó là trần trên của bộ phân loại, không phải hiệu năng của cả hệ thống."
+- "97,55% là số trên 326 ảnh có u của valid+test gộp, ROI cắt theo hộp nhãn. Valid đã dùng để chọn checkpoint nên số đó lạc quan. Số độc lập hơn là 97,46% trên riêng tập test (118 ROI). Cả hai là trần trên của bộ phân loại vì cắt theo hộp nhãn, không phải hiệu năng của cả hệ thống."
 - "Ablation tiên lượng đo out-of-fold trên train+val vì tập test đã khóa sau 2 lần dùng. Số ca có WSI và RNA ít (khoảng 150–180 ca) nên khoảng tin cậy rộng."
