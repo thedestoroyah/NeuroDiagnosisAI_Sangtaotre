@@ -1,0 +1,26 @@
+[
+  {
+    "file": "densenet169.ipynb",
+    "sha256": "70a3260cc9823aacb813d27175aab9a993c115c68431b2db7f8c0e7b513ca45e",
+    "n_cells": 10,
+    "code_lines": 510,
+    "drive_url": "https://drive.google.com/file/d/1Pg1zsq-ei35Pp076ApPKWoFCgXtD--vp/view",
+    "review_note": "Cell 1/3/5/9: ROI_MARGIN=0.15, grayscale/PIL224, ImageNet normalize, test 118 ROI; không dùng điểm cũ cho BRISC."
+  },
+  {
+    "file": "mri_dect_yolov11.ipynb",
+    "sha256": "5b84fcfb05d538af87e48aaa906f37dc2e84d759d083cce6b4aaa100793c3bae",
+    "n_cells": 8,
+    "code_lines": 806,
+    "drive_url": "https://drive.google.com/file/d/1nMSPWRGb3q24ljPifda7YQtDBYxURe5P/view",
+    "review_note": "Cell 3–4: 3 lớp, YOLO11m, imgsz640; đánh giá bằng checkpoint triển khai và top1 box như app."
+  },
+  {
+    "file": "unetsegmentation.ipynb",
+    "sha256": "dcb605be05e5128afdd19a108acf9c50d1ee81e424c415c22c766cdaed795bb0",
+    "n_cells": 21,
+    "code_lines": 3399,
+    "drive_url": "https://drive.google.com/file/d/13O36c4yjLoxPIRHFFi1VqSCPsA-ZR7HW/view",
+    "review_note": "Cell 4/6/7: DynUNet2D 256, 3 input channels, sigmoid0.5, ROI GT pad12%/min8, ensemble tùy chọn. Notebook mới dùng checkpoint DynUNet app, không tự ghép SwinUNETR."
+  }
+]

@@ -1,0 +1,2 @@
+precision@0.5,recall@0.5,f1@0.5,mean_iou_on_gt,false_positives_per_normal_image,mean_inference_time_sec,num_images,num_images_with_gt_box
+0.9525423728813559,0.8619631901840491,0.9049919484702094,0.7333530130292412,0.02040816326530612,0.03453303523348868,424,326

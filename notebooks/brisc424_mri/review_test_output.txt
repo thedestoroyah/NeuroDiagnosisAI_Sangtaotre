@@ -1,0 +1,12 @@
+test_export_report_files_and_no_fake_full_run (test_mri_review.MRIReviewTests.test_export_report_files_and_no_fake_full_run) ... ok
+test_four_duplicate_pairs (test_mri_review.MRIReviewTests.test_four_duplicate_pairs) ... ok
+test_notebook_has_no_prognosis_execution (test_mri_review.MRIReviewTests.test_notebook_has_no_prognosis_execution) ... ok
+test_reference_mask_stays_2d_when_ultralytics_patches_cv2 (test_mri_review.MRIReviewTests.test_reference_mask_stays_2d_when_ultralytics_patches_cv2) ... ok
+test_segmentation_clean_and_all_tumor (test_mri_review.MRIReviewTests.test_segmentation_clean_and_all_tumor) ... ok
+test_stage_denominators_and_end_to_end (test_mri_review.MRIReviewTests.test_stage_denominators_and_end_to_end) ... ok
+test_xai_population_matches_plan (test_mri_review.MRIReviewTests.test_xai_population_matches_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 9.913s
+
+OK

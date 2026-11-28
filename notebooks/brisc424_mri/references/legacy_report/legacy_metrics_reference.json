@@ -1,0 +1,20 @@
+{
+  "classification": {
+    "n": 326,
+    "n_correct": 318,
+    "accuracy": 0.9754601226993865,
+    "scope": "326 GT-expanded ROIs from original 424 valid+test; not BRISC"
+  },
+  "segmentation": {
+    "n": 326,
+    "dice": 0.9276617851472388,
+    "iou": 0.8703375007580944,
+    "scope": "gt_polygon_mask_bbox_roi_dynunet_vs_gt_roi_train_space_256"
+  },
+  "source_sha256": {
+    "classification_3class_predictions.csv": "15ec9270830fb0778704476263c939d6c176d95a53a4860322d4b6662ab595f1",
+    "classification_3class_summary.csv": "6295846b9139c2cca6ef647ce7e85b7605c91be95966e0f38667dc240947c10a",
+    "detection_summary.csv": "992a5efca931bebb2a339db0764c37d9f36f8b4b4db45eb4ab8f5256764967e2",
+    "segmentation_summary.csv": "0bc4f36a7cc935e659c0921152c6aaff3dcfca44513a6a37d9a016bc39cb5d6b"
+  }
+}
