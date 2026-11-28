@@ -15,3 +15,9 @@ Kiểm ngày 28/11/2026 trên Docker CPU, backend từ `87cae41`. Đã gọi `GE
 3. **Ảnh minh họa ca không u bị cắt chữ.** Trong ô “Vùng Khối U Phát Hiện (BBox)”, dòng tiếng Anh màu vàng dừng ở “No tumor det…” tại biên phải của chính ảnh. Cần kiểm kích thước ảnh nguồn và vị trí vẽ nhãn. Các đoạn chữ chính của trang 1 nằm trong lề. [Ảnh chứa nhãn bị cắt](A10_pdf_negative.png)
 
 Hai quy tắc an toàn cho ca âm tính và MRI không đọc được đều đạt trên các ca demo này. Tiêu chí giờ và bố cục toàn báo cáo còn mở để Đạt xử lý trước nghiệm thu A5.
+
+## Kiểm lại sau khi sửa T4
+
+Với ca UCSF-003 (ảnh 6), GET report trả 200. Trang 4 kết thúc trọn mục trọng số Attention. Trang 5 tiếp tục giải thích WSI, RNA, dữ liệu lâm sàng và hiển thị đủ câu cuối giao quyết định điều trị cho bác sĩ. Đã mở cả hai trang sau khi render bằng pdftoppm. [Trang 4](T4_UCSF003_page4.png) · [Trang tiếp theo](T4_UCSF003_page5.png)
+
+DEMO-KHONG-U (ảnh 11) trả PDF 200, trang 1 ghi “CHƯA CÓ KẾT LUẬN”, ngày tạo hiện 22:32 (GMT+7) và căn phải. DEMO-MRI-LOI (ảnh 10) trả 409. Hai bộ test PDF tiên lượng và múi giờ đạt 10/10 với SQLite. Nhãn vàng bị cắt trên ảnh âm tính đã được vẽ trong `ai_core/architectures/yolo_net.py::_draw_no_detection` trước khi ghép vào PDF. Lỗi ảnh nguồn này còn mở.

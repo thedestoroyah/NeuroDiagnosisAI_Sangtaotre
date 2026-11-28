@@ -775,10 +775,21 @@ def _build_professional_report_pdf(
         
         current_y3 += hm_h + 40 * scale
 
+        def continuation_page(page):
+            """Lưu trang hiện tại và tạo trang tiếp theo có mã báo cáo."""
+            all_pages.append(page)
+            next_page = Image.new("RGB", page_size, WHITE)
+            next_draw = ImageDraw.Draw(next_page)
+            next_draw.rectangle((0, 0, page_size[0], 20 * scale), fill=TEAL)
+            next_draw.text((60 * scale, 50 * scale), "Phân Tích Tiên Lượng (Tiếp)", font=font_title, fill=TEAL)
+            next_draw.text((page_size[0] - 340 * scale, 55 * scale), f"Mã Báo Cáo: {report_id}", font=font_small, fill=SLATE_800)
+            next_draw.line((60 * scale, 100 * scale, page_size[0] - 60 * scale, 100 * scale), fill=SLATE_100, width=2 * scale)
+            return next_page, next_draw
+
         # ── Attention Weights & Explanation ──
         if fusion_attention and len(fusion_attention) >= 4:
             attn_x = 60 * scale # Default left
-            attn_box = (attn_x, current_y3, 1180 * scale, current_y3 + 750 * scale)
+            attn_box = (attn_x, current_y3, 1180 * scale, min(current_y3 + 750 * scale, page_size[1] - 50 * scale))
             draw3.rounded_rectangle(attn_box, radius=12 * scale, fill=WHITE, outline=SLATE_100, width=2 * scale)
             draw3.text((attn_box[0] + 30 * scale, current_y3 + 25 * scale), "Trọng số Attention Đa mô thức", font=font_label, fill=SLATE_900)
             draw3.text((attn_box[0] + 30 * scale, current_y3 + 55 * scale), "Mức độ đóng góp của từng loại dữ liệu vào dự đoán", font=font_small, fill=SLATE_500)
@@ -805,20 +816,35 @@ def _build_professional_report_pdf(
                 by += 20 * scale
                 draw3.text((attn_box[0] + 30 * scale, by), "Giải thích lâm sàng:", font=font_label, fill=SLATE_900)
                 by += 35 * scale
-                by = _draw_wrapped_text(draw3, xai_explanation, (attn_box[0] + 30 * scale, by), font_small, SLATE_500, max_width=1040 * scale, line_spacing=6 * scale)
+                # Đo từng dòng trước khi vẽ để giữ toàn bộ câu ở trong lề giấy.
+                line_height = sum(font_small.getmetrics()) + 6 * scale
+                for paragraph in xai_explanation.splitlines():
+                    lines = []
+                    line = ""
+                    for word in paragraph.split():
+                        candidate = f"{line} {word}" if line else word
+                        if line and draw3.textlength(candidate, font=font_small) > 1040 * scale:
+                            lines.append(line)
+                            line = word
+                        else:
+                            line = candidate
+                    lines.append(line)
+                    for line in lines:
+                        if by + line_height > page_size[1] - 65 * scale:
+                            page3, draw3 = continuation_page(page3)
+                            draw3.text((90 * scale, 130 * scale), "Giải thích lâm sàng (tiếp)", font=font_label, fill=SLATE_900)
+                            by = 175 * scale
+                        draw3.text((90 * scale, by), line, font=font_small, fill=SLATE_500)
+                        by += line_height
 
             current_y3 = by + 60 * scale
         
         # ── Survival Curve chart ──
         # Check if enough space for chart (~600 units). If not, move to page 4
-        if current_y3 > 1100 * scale:
-            all_pages.append(page3)
-            page3 = Image.new("RGB", page_size, WHITE)
-            draw3 = ImageDraw.Draw(page3)
-            draw3.rectangle((0, 0, page_size[0], 20 * scale), fill=TEAL)
-            draw3.text((60 * scale, 50 * scale), "Phân Tích Tiên Lượng (Tiếp)", font=font_title, fill=TEAL)
-            draw3.text((page_size[0] - 340 * scale, 55 * scale), f"Mã Báo Cáo: {report_id}", font=font_small, fill=SLATE_800)
-            draw3.line((60 * scale, 100 * scale, page_size[0] - 60 * scale, 100 * scale), fill=SLATE_100, width=2 * scale)
+        # Chừa chỗ cho biểu đồ, bảng gene (nếu có) và khuyến cáo ở cuối trang.
+        bottom_sections = (1160 if rna_xai else 560) * scale
+        if current_y3 + bottom_sections > page_size[1] - 270 * scale:
+            page3, draw3 = continuation_page(page3)
             current_y3 = 130 * scale
 
         sc_y = current_y3 + 10 * scale
