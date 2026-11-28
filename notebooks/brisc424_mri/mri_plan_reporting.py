@@ -146,15 +146,27 @@ def reconciliation(summary, legacy):
 
 def export_mri_plan(output, rows, audit, detailed, experts, provenance, legacy, settings):
     """Xuất toàn bộ số liệu MRI cần báo cáo; R6 chỉ ghi giao Đạt, không chạy tiên lượng."""
-    from evaluation_core import export_report
+    from evaluation_core import export_report, summarize_mri
     output = Path(output)
+    all_rows = rows
     duplicates = duplicates_contract(audit, len(rows))
+    all_summary = mri_contract(rows, duplicates, settings)
+    all_segmentation = segmentation_contract(rows, duplicates)
+    excluded = set(duplicates["flagged"]["det_test"])
+    rows = [r for r in all_rows if r["case_id"] not in excluded]
+    if len(all_rows) == 424 and len(rows) != 152:
+        raise ValueError(f"Cần 152 ảnh không cờ theo audit đã chốt, thực tế {len(rows)}")
     summary = mri_contract(rows, duplicates, settings)
+    summary["reporting_population"] = {"role": "primary", "n_processed": len(all_rows), "n_flagged_excluded": len(all_rows)-len(rows), "n_primary": len(rows), "selection": "Loại cờ dHash train trước khi xem kết quả; chưa xác minh độc lập bệnh nhân", "secondary_summary": "mri_e2e_summary_all424.json"}
+    summary["clean_subset"]["n_excluded"] = len(all_rows)-len(rows)
     segmentation = segmentation_contract(rows, duplicates)
     recon = reconciliation(summary, legacy)
     impact = roi_impact(rows)
     for name, data in [("duplicates.json", duplicates), ("mri_e2e_summary.json", summary), ("segmentation_eval.json", segmentation), ("metric_reconciliation.json", recon), ("roi_impact.json", {"rows": impact})]:
         write_json(output/name, data)
+    write_json(output/"mri_e2e_summary_all424.json", all_summary)
+    write_json(output/"segmentation_eval_all424.json", all_segmentation)
+    pd.DataFrame(all_rows).to_csv(output/"mri_e2e_rows_all424.csv", index=False, encoding="utf-8-sig")
     plan_rows = [{"image": r["case_id"], "case_id": r["case_id"], "source_filename": r["source_filename"], "gt_label": r["gt_label"], "n_gt_boxes": int(r["is_tumor"]), "detected": r["detected"], "pred_conf": r.get("det_conf"), "iou": r["bbox_iou"], "roi_ok": r["roi_ok"], "cls_raw": r["cls_raw"], "cls_margin": r["cls_margin15"], "odam_hit": r.get("odam_hit"), "odam_energy": r.get("odam_energy"), "finer_hit": r.get("finer_cam_hit") if r["roi_ok"] else None, "finer_energy": r.get("finer_cam_energy") if r["roi_ok"] else None, "errors": json.dumps(r.get("errors", {}), ensure_ascii=False)} for r in rows]
     pd.DataFrame(plan_rows).to_csv(output/"mri_e2e_rows.csv", index=False, encoding="utf-8-sig")
     pd.DataFrame([{"image": r["case_id"], "gt_label": r["gt_label"], "cls_gt_margin": r.get("cls_gt_margin_app"), "cls_gt_notebook_preprocessing": r.get("cls_gt_roi15")} for r in rows if r["is_tumor"]]).to_csv(output/"mri_gt_box_rows.csv", index=False, encoding="utf-8-sig")
@@ -162,15 +174,15 @@ def export_mri_plan(output, rows, audit, detailed, experts, provenance, legacy, 
         pd.DataFrame(data).to_csv(output/name, index=False, encoding="utf-8-sig")
     # Hàm báo cáo chung chỉ nhận dict mô tả phân công; không có code/nạp trọng số tiên lượng ở luồng này.
     handoff = {"status": "OUTSIDE_DANG_MRI_SCOPE", "owner": "Đạt", "requirement": "R6 — ảnh hưởng bỏ mô thức trên cùng bệnh nhân thật", "model_executed": False}
-    export_report(output, detailed, audit, handoff, experts, provenance)
+    export_report(output, summarize_mri(rows), audit, handoff, experts, provenance)
     # export_report viết các CSV mở rộng; khôi phục tên bảng chính đúng hợp đồng plan.
     for name, data in [("stage_errors.csv", summary["stages"]), ("classification_by_crop.csv", summary["classification_by_crop"]), ("per_class_end_to_end.csv", summary["per_class"])]:
         pd.DataFrame(data).to_csv(output/name, index=False, encoding="utf-8-sig")
     charts(output, rows, summary, segmentation)
-    numeric_errors = sum(v for v in summary["runtime_errors"].values())
-    xai_errors = sum(r.get(m+"_status") == "error" for r in rows for m in ("odam", "seg_eigen_cam", "finer_cam"))
-    gt_missing = sum(r.get("cls_gt_margin_app") is None for r in rows if r["is_tumor"])
-    complete = {"scope": "Đăng MRI only", "n_images": len(rows), "expected_n_images": 424, "full_424": len(rows) == 424, "core_runtime_errors": numeric_errors, "xai_runtime_errors": xai_errors, "gt_roi_missing": gt_missing, "duplicates_status": duplicates["status"], "mri_numeric_report_ready": len(rows) == 424 and numeric_errors == 0 and xai_errors == 0 and gt_missing == 0 and settings.get("run_xai") is True and duplicates["status"] != "NOT_RUN", "expert_review_status": experts["status"], "R6_owner": "Đạt", "survival_model_loaded": False}
+    numeric_errors = sum(v for v in all_summary["runtime_errors"].values())
+    xai_errors = sum(r.get(m+"_status") == "error" for r in all_rows for m in ("odam", "seg_eigen_cam", "finer_cam"))
+    gt_missing = sum(r.get("cls_gt_margin_app") is None for r in all_rows if r["is_tumor"])
+    complete = {"scope": "Đăng MRI only", "n_images": len(rows), "n_processed": len(all_rows), "expected_n_images": 424, "full_424": len(all_rows) == 424, "core_runtime_errors": numeric_errors, "xai_runtime_errors": xai_errors, "gt_roi_missing": gt_missing, "duplicates_status": duplicates["status"], "mri_numeric_report_ready": len(all_rows) == 424 and numeric_errors == 0 and xai_errors == 0 and gt_missing == 0 and settings.get("run_xai") is True and duplicates["status"] != "NOT_RUN", "expert_review_status": experts["status"], "R6_owner": "Đạt", "survival_model_loaded": False}
     write_json(output/"completion_status.json", complete)
     payload = {"mri_e2e": summary, "segmentation": segmentation, "duplicates": duplicates, "reconciliation": recon, "prognosis_ablation": None, "expert_xai": experts, "limitations": LIMITATIONS, "completion": complete}
     write_json(output/"evaluation_summary.json", payload)
@@ -240,7 +252,7 @@ def report_text(output, payload, impact):
     mri=payload["mri_e2e"]; seg=payload["segmentation"]
     def pct(value): return "Chưa có số liệu" if value is None else f"{100*value:.2f}%"
     lines=["BÁO CÁO ĐÁNH GIÁ MRI — PHẦN ĐĂNG",LIMITATIONS,
-           f"Dataset: {mri['dataset']['n_images']} ca ảnh BRISC; {mri['dataset']['n_tumor']} ảnh u và {mri['dataset']['n_normal']} ảnh không u.",
+           f"Số chính: {mri['dataset']['n_images']} ca ảnh BRISC không cờ; {mri['dataset']['n_tumor']} ảnh u và {mri['dataset']['n_normal']} ảnh không u. Đã chạy {payload['completion']['n_processed']} ảnh; kết quả toàn bộ trong mri_e2e_summary_all424.json.",
            "Mã ca ảnh dùng chung detection–segmentation–classification; chưa xác minh mã bệnh nhân thật."]
     for stage in mri["stages"]: lines.append(f"{stage['label']}: {stage['n_error']}/{stage['n_in']} = {pct(stage['rate'])}; Wilson95% {stage['ci95']}.")
     e2e=mri["end_to_end"]

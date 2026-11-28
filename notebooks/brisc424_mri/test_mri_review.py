@@ -87,6 +87,10 @@ class MRIReviewTests(unittest.TestCase):
                 self.assertTrue((output/name).is_file(),name)
             self.assertFalse(result['completion']['mri_numeric_report_ready'])
             self.assertIsNone(result['prognosis_ablation'])
+            self.assertEqual(result['mri_e2e']['dataset']['n_images'],3)
+            self.assertEqual(result['mri_e2e']['reporting_population']['n_processed'],5)
+            all_results=json.loads((output/'mri_e2e_summary_all424.json').read_text(encoding='utf-8'))
+            self.assertEqual(all_results['dataset']['n_images'],5)
 
 
 if __name__=='__main__': unittest.main(verbosity=2)
