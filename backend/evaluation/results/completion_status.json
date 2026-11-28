@@ -1,0 +1,14 @@
+{
+  "scope": "Đăng MRI only",
+  "n_images": 424,
+  "expected_n_images": 424,
+  "full_424": true,
+  "core_runtime_errors": 0,
+  "xai_runtime_errors": 0,
+  "gt_roi_missing": 0,
+  "duplicates_status": "DONE_FOR_SUPPLIED_DIRS",
+  "mri_numeric_report_ready": true,
+  "expert_review_status": "NOT_REVIEWED",
+  "R6_owner": "Đạt",
+  "survival_model_loaded": false
+}
