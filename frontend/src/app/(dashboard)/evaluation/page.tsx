@@ -1,21 +1,68 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { isAxiosError } from "axios";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LimitationsBanner } from "@/components/evaluation/LimitationsBanner";
 import { StageErrorTable } from "@/components/evaluation/StageErrorTable";
+import { CropComparisonTable } from "@/components/evaluation/CropComparisonTable";
+import { XaiAgreementTable } from "@/components/evaluation/XaiAgreementTable";
+import { ExpertXaiPanel } from "@/components/evaluation/ExpertXaiPanel";
+import { DuplicatesPanel } from "@/components/evaluation/DuplicatesPanel";
+import { PrognosisAblationTable } from "@/components/evaluation/PrognosisAblationTable";
+import { ReconciliationTable } from "@/components/evaluation/ReconciliationTable";
 import { EVALUATION_LIMITATIONS, MOCK_EVALUATION_SUMMARY } from "@/components/evaluation/mockSummary";
 import type { EvaluationSummary } from "@/components/evaluation/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { evaluationApi } from "@/lib/evaluationApi";
 
-function Results({ summary }: { summary: EvaluationSummary }) {
+const resultsDir = "backend/evaluation/results/";
+const mriSource = resultsDir + "mri_e2e_summary.json";
+const segmentationSource = resultsDir + "segmentation_eval.json";
+
+function Source({ source, mock }: { source: string; mock: boolean }) {
+  return <p className="mt-2 break-words text-xs leading-5 text-slate-400">{mock && "Dữ liệu minh họa · "}Nguồn: {source}</p>;
+}
+
+function EvidenceCard({ title, source, mock, children }: { title: string; source: string; mock: boolean; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
+      <h2 className="text-xl font-semibold text-slate-100">{title}</h2>
+      <div className="mt-4 space-y-3 text-sm leading-6 text-slate-300 [&_table]:w-full [&_table]:min-w-[520px] [&_table]:text-left [&_table]:tabular-nums [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2 [&_thead]:bg-slate-800 [&_tr]:align-top [&_tbody_tr]:border-t [&_tbody_tr]:border-slate-800 [&_tbody_th]:font-medium [&_dd]:font-semibold">
+        {children}
+      </div>
+      <Source source={source} mock={mock} />
+    </section>
+  );
+}
+
+function Results({ summary, mock = false }: { summary: EvaluationSummary; mock?: boolean }) {
   return (
     <>
       <LimitationsBanner text={summary.limitations} />
-      <StageErrorTable data={summary.mri_e2e} />
+      <div>
+        <StageErrorTable data={summary.mri_e2e} />
+        <Source source={mriSource} mock={mock} />
+      </div>
+      <EvidenceCard title="So sánh cách cắt ROI" source={mriSource} mock={mock}>
+        <CropComparisonTable data={summary.mri_e2e} />
+      </EvidenceCard>
+      <EvidenceCard title="XAI so với vùng chú thích" source={mriSource + " · " + segmentationSource} mock={mock}>
+        <XaiAgreementTable mri={summary.mri_e2e} segmentation={summary.segmentation} />
+      </EvidenceCard>
+      <EvidenceCard title="Đánh giá của bác sĩ" source="GET /evaluation/summary · expert_xai (bảng expert_validations)" mock={mock}>
+        <ExpertXaiPanel data={summary.expert_xai} />
+      </EvidenceCard>
+      <EvidenceCard title="Kiểm trùng dữ liệu" source={resultsDir + "duplicates.json · " + segmentationSource} mock={mock}>
+        <DuplicatesPanel duplicates={summary.duplicates} segmentation={summary.segmentation} />
+      </EvidenceCard>
+      <EvidenceCard title="Tiên lượng khi bỏ từng mô thức" source={resultsDir + "prognosis_ablation.json"} mock={mock}>
+        <PrognosisAblationTable data={summary.prognosis_ablation} />
+      </EvidenceCard>
+      <EvidenceCard title="Đối soát số liệu" source={resultsDir + "metric_reconciliation.json · " + mriSource} mock={mock}>
+        <ReconciliationTable data={summary.reconciliation} e2e={summary.mri_e2e} />
+      </EvidenceCard>
     </>
   );
 }
@@ -74,7 +121,7 @@ function EvaluationContent() {
         <h1 className="text-2xl font-bold text-slate-100">Đánh giá lâm sàng</h1>
         {mock && <span className="rounded-full border border-teal-700 bg-teal-950 px-3 py-1 text-sm text-teal-200">Dữ liệu minh họa</span>}
       </header>
-      {mock ? <Results summary={MOCK_EVALUATION_SUMMARY} /> : <LiveResults />}
+      {mock ? <Results summary={MOCK_EVALUATION_SUMMARY} mock /> : <LiveResults />}
     </div>
   );
 }
