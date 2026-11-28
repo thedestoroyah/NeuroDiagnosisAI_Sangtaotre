@@ -150,14 +150,15 @@ Nhận xét:
 - Hai module chẩn đoán và tiên lượng dùng hai bộ dữ liệu độc lập, không có khóa nối. "Cùng bệnh nhân" ở phần ablation nghĩa là ghép cặp trong module tiên lượng.
 - Chưa có bác sĩ chấm bản đồ XAI trong thời gian thi. Kênh chấm theo từng phương pháp đã được sửa (trước đây mọi đánh giá bị ghi là `gradcam`).
 - Chưa có thẩm định lâm sàng tiền cứu.
+- Trong dữ liệu demo của sản phẩm có 1 bản ghi xác nhận phân loại ("Đã xác nhận" ở ca UCSF-003, trang Lịch sử Chẩn đoán), do tài khoản `admin` tạo ngày 29/09/2026 từ trước đợt đo này. Đó là dữ liệu thử của hệ thống, không phải xác nhận của bác sĩ, và không được dùng làm bằng chứng chuyên môn.
 
 ## 9. Thay đổi trên sản phẩm
 
 | Thay đổi | Ý nghĩa | Bằng chứng |
 |---|---|---|
-| Trang `/evaluation` ("Đánh giá lâm sàng") | Hiển thị câu giới hạn, bảng lỗi theo chặng, end-to-end, so sánh cách cắt ROI, XAI so với chú thích, kiểm trùng, ablation, đối soát số liệu, đánh giá của bác sĩ | Ảnh trong `docs/hackathon/anh/` |
+| Trang `/evaluation` ("Đánh giá lâm sàng") | Hiển thị câu giới hạn, bảng lỗi theo chặng, end-to-end, so sánh cách cắt ROI, XAI so với chú thích, kiểm trùng, ablation, đối soát số liệu, thống kê đánh giá của bác sĩ (hiện 0 lượt) | Ảnh trong `docs/hackathon/anh/` |
 | Endpoint `GET /evaluation/summary` | Cấp số liệu cho trang trên từ các file kết quả; file thiếu thì khối đó trả `null`, không lỗi | `backend/tests/test_evaluation_api.py` |
-| Chấm XAI theo từng phương pháp trên thẻ MRI | Sửa lỗi ghi sai phương pháp; bác sĩ chấm riêng ODAM, Seg-Eigen-CAM, Finer-CAM | Ảnh thẻ MRI, `backend/tests/test_expert_validation_schema.py` |
+| Chấm XAI theo từng phương pháp trên thẻ MRI | Sửa lỗi ghi sai phương pháp; cho phép bác sĩ chấm riêng ODAM, Seg-Eigen-CAM, Finer-CAM (hiện chưa có lượt chấm của bác sĩ nào) | Ảnh thẻ MRI, `backend/tests/test_expert_validation_schema.py` |
 | Kiểm tra đầu vào `rating` (1–5) và phương pháp XAI | Trước đây `rating` và phương pháp nhận giá trị bất kỳ | `backend/tests/test_expert_validation_schema.py` |
 | Đối soát README | Số liệu trong README khớp với số đo lại, mỗi số ghi nguồn | `README.md` |
 

@@ -26,7 +26,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 3. **Cách cắt ROI.** Trên 290 ảnh có hộp dự đoán, nới hộp 15% cho chênh lệch ghép cặp +2,41 điểm phần trăm (KTC 95% từ −0,69 đến +5,18 điểm). Khoảng này chứa 0. Nhóm giữ cách cắt hiện tại của sản phẩm. Nguồn: `roi_impact.json`. Trong 108 ảnh u tuyến yên (pituitary), 104 ảnh có hộp phát hiện và 65 hộp đạt ngưỡng IoU. Trong 39 ảnh u tuyến yên dưới ngưỡng IoU, 37 hộp dự đoán phủ ít nhất 90% hộp nhãn.
 4. **Kiểm trùng và phân đoạn.** Trên 424 ảnh BRISC, 272 ảnh bị gắn cờ gần trùng với ít nhất một nguồn train. Hai phép so dùng cùng tập ảnh BRISC nên không cộng các dòng. Trong 152 ảnh còn lại có 107 ảnh có u. Đối chiếu SHA-256 ghi nhận **0 ảnh trùng từng byte** với hai thư mục đã quét. Nén lại hay đổi kích thước có thể làm đổi SHA-256. Nguồn chi tiết: `training_overlap_audit.json` trong gói kết quả của Đăng, đã đối chiếu mã băm manifest với `input_provenance.json`. Trên 290 ảnh có u đã phát hiện, Dice trong ROI là 0,8097 và IoU là 0,7109. Khi loại 163 ảnh bị cờ so với train phân đoạn, 127 ảnh còn lại có Dice 0,8339 và IoU 0,7421. Trên toàn bộ 326 ảnh có u, Dice toàn ảnh tính ca bỏ sót bằng 0 là 0,7089.
 5. **Khối "Tiên lượng khi bỏ mô thức".** Bỏ RNA giảm 0,0988 C-index (178 ca), bỏ MRI giảm 0,0636 (730 ca), bỏ lâm sàng giảm 0,0377 (764 ca), bỏ WSI không phân biệt được với 0 (151 ca).
-6. **Ca demo.** Mở thẻ vàng chờ xác nhận ở DEMO-KHONG-U và xem ba hàng chấm XAI trên ca có u. Khi trình diễn, giữ nguyên số lượt bác sĩ đã xác minh.
+6. **Ca demo.** Mở thẻ vàng chờ xác nhận ở DEMO-KHONG-U và xem ba hàng chấm XAI trên ca có u. Khi trình diễn, nói rõ chưa có bác sĩ nào chấm: khối "Đánh giá của bác sĩ" phải hiện 0 lượt (mọi lượt chấm thử của nhóm đã bị xóa).
 7. **Tải PDF ca có u:** câu giới hạn có trên PDF, giờ là GMT+7.
 
 ## 3. Câu hỏi dự kiến và cách trả lời
@@ -40,7 +40,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 | ROI lệch 21% có phải lỗi của YOLO không? | 62/290 ảnh có hộp dưới ngưỡng IoU. Trong 62 ảnh đó, 42 hộp phủ ít nhất 90% hộp nhãn, 4 nằm gần trọn trong hộp nhãn, 7 chồng lấn một phần và 9 không chồng lấn (7 glioma, 2 meningioma). Ở u tuyến yên, 37/39 hộp lệch vẫn phủ ít nhất 90% hộp nhãn. Riêng phần xem bằng mắt do Claude (AI) thực hiện trên 16/62 ảnh; chưa có bác sĩ xác nhận. |
 | Nếu bỏ ngưỡng IoU thì kết quả thay đổi thế nào? | Trên tập chính, 72/107 (67,29%) đạt theo tiêu chí đã khóa; 88/107 (82,24%) khi bỏ ngưỡng. Trên toàn bộ BRISC, hai kết quả lần lượt là 208/326 (63,80%) và 260/326 (79,75%). Con số chính thức vẫn là 67,29%. |
 | "Đơn vị là bệnh nhân hay ảnh?" | "Là ảnh. Bộ dữ liệu MRI công khai không có mã bệnh nhân nên không loại trừ được hai ảnh của cùng một người ở hai tập. Ablation tiên lượng thì ghép cặp theo bệnh nhân vì bộ đó có mã." |
-| "Nhãn chuyên gia đâu?" | "Chưa có bác sĩ chấm trong thời gian thi. Vùng tham chiếu cho XAI là chú thích của bộ dữ liệu công khai. Kênh bác sĩ chấm theo từng phương pháp đã sửa xong và hiện số lượt trên trang `/evaluation`." |
+| "Nhãn chuyên gia đâu?" | "Chưa có bác sĩ chấm trong thời gian thi. Vùng tham chiếu cho XAI là chú thích của bộ dữ liệu công khai. Kênh bác sĩ chấm theo từng phương pháp đã sửa xong; hiện trang `/evaluation` ghi 0 lượt vì chưa có bác sĩ nào chấm." |
 | "Sao không đo tiên lượng trên tập test?" | "Tập test đã dùng hai lần, mọi lần đo thêm làm số liệu bị lạc quan, nên khóa. Chúng em đo out-of-fold trên train+val." |
 | "Bỏ WSI không đổi gì, vậy WSI vô ích?" | "Không kết luận vậy. Chỉ 151 ca có WSI, khoảng tin cậy của Δ từ −0,023 đến +0,0125 chứa 0, tức chưa đo được đóng góp." |
 | "Hai module có cùng bệnh nhân không?" | "Không. Hai bộ dữ liệu độc lập, không có khóa nối. Chúng em nói rõ điều này thay vì ghép giả." |
@@ -55,7 +55,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 
 ## 5. Dọn trước khi demo (12:00–12:40)
 
-- [ ] Đối chiếu số lượt xác nhận thật và loại lượt thử do nhóm tạo trước buổi bảo vệ.
+- [ ] Xóa mọi lượt chấm XAI thử do nhóm tạo (hiện `expert_validations` = 0). Lưu ý: ca UCSF-003 có 1 bản ghi xác nhận phân loại ("Đã xác nhận" trong Lịch sử Chẩn đoán) do tài khoản `admin` (vai trò researcher) tạo ngày 29/09/2026; đây là dữ liệu demo, không phải xác nhận của bác sĩ.
 - [ ] `docker compose -f docker-compose.local.yml up -d --force-recreate backend worker frontend`, đăng nhập lại, mở đủ 4 ca demo.
 - [ ] Mở `/evaluation` (không `?mock=1`), xác nhận mọi khối có số thật, không còn "Dữ liệu minh họa".
 - [ ] Mở PDF thật: không chữ đè ô, giờ đúng GMT+7.
