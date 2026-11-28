@@ -10,6 +10,7 @@ import { XaiAgreementTable } from "@/components/evaluation/XaiAgreementTable";
 import { ExpertXaiPanel } from "@/components/evaluation/ExpertXaiPanel";
 import { DuplicatesPanel } from "@/components/evaluation/DuplicatesPanel";
 import { PrognosisAblationTable } from "@/components/evaluation/PrognosisAblationTable";
+import { AblationForestPlot } from "@/components/evaluation/AblationForestPlot";
 import { ReconciliationTable } from "@/components/evaluation/ReconciliationTable";
 import { EVALUATION_LIMITATIONS, MOCK_EVALUATION_SUMMARY } from "@/components/evaluation/mockSummary";
 import type { EvaluationSummary } from "@/components/evaluation/types";
@@ -57,6 +58,7 @@ function Results({ summary, mock = false }: { summary: EvaluationSummary; mock?:
         <DuplicatesPanel duplicates={summary.duplicates} segmentation={summary.segmentation} />
       </EvidenceCard>
       <EvidenceCard title="Tiên lượng khi bỏ từng mô thức" source={resultsDir + "prognosis_ablation.json"} mock={mock}>
+        {summary.prognosis_ablation && <AblationForestPlot data={summary.prognosis_ablation} />}
         <PrognosisAblationTable data={summary.prognosis_ablation} />
       </EvidenceCard>
       <EvidenceCard title="Đối soát số liệu" source={resultsDir + "metric_reconciliation.json · " + mriSource} mock={mock}>
