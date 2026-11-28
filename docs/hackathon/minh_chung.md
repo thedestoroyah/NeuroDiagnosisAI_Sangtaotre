@@ -12,7 +12,7 @@ Nộp làm "Link minh chứng cải tiến". Mọi số liệu lấy từ `backe
 | 2 | Đối soát số liệu: 97,46% (chỉ test) và 97,55% (valid+test) đã giải thích được, rút 93,86% | Hai con số DenseNet đo trên hai tập khác nhau; 93,86% không truy được nguồn | `metric_reconciliation.json`; ảnh `05_evaluation_reconciliation.png`; `README.md` |
 | 3 | Kiểm trùng theo pixel giữa train và test của ba mô hình | Bộ phân đoạn có 91/99 tên ảnh gốc của test nằm trong train (kiểm theo tên) | `duplicates.json`; `segmentation_eval.json`; ảnh `04_evaluation_dup_ablation.png` |
 | 4 | So sánh ba cách cắt ROI | Notebook cắt theo hộp nhãn nới 15%, sản phẩm cắt theo hộp YOLO không nới | `mri_e2e_summary.json` (`classification_by_crop`); ảnh `03_evaluation_crop_xai.png` |
-| 5 | Ablation tiên lượng out-of-fold, ghép cặp trên đúng ca có mô thức | Ablation cũ tắt WSI trên cả 135 ca test trong khi chỉ 24 ca có WSI; tập test đã khóa | `prognosis_ablation.json`; commit `019aa33`, `95751ff`, `712bc9c` |
+| 5 | Ablation tiên lượng out-of-fold, ghép cặp trên đúng ca có mô thức, lặp 3 seed chia fold | Ablation cũ tắt WSI trên cả 135 ca test trong khi chỉ 24 ca có WSI; tập test đã khóa | `prognosis_ablation.json`, `prognosis_ablation_robustness.json`; commit `019aa33`, `95751ff`, `712bc9c` |
 | 6 | Kiểm XAI với vùng chú thích (ODAM, Seg-Eigen-CAM, Finer-CAM) | Chưa ai đo bản đồ nhiệt có trùng vùng u hay không | `mri_e2e_summary.json` (`xai_vs_annotation`), `segmentation_eval.json` |
 | 7 | Sửa nút chấm XAI: chấm riêng từng phương pháp, kiểm tra rating 1–5 | Mọi đánh giá của bác sĩ đều bị ghi là `gradcam`; `rating` nhận giá trị bất kỳ | Ảnh `06_mri_card_xai_rating.png`; commit `8a0fccd`; `test_expert_validation_schema.py` |
 | 8 | Trang `/evaluation` và `GET /evaluation/summary` | Đưa toàn bộ bằng chứng vào sản phẩm, kèm câu giới hạn ở đầu trang | Ảnh `01`–`05` |
@@ -47,7 +47,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 - Tập đo MRI nhỏ, và 272/424 ảnh bị cờ gần trùng ảnh huấn luyện nên số chính thức chỉ tính trên phần còn lại.
 - Nhãn XAI chưa phải nhãn bác sĩ.
 - Chưa có kiểm chứng ngoài tập dữ liệu công khai, chưa có thẩm định lâm sàng tiền cứu.
-- Ablation dùng một cách chia fold.
+- Ablation đo trên 3 seed chia fold: dấu ổn định với MRI, RNA, lâm sàng; WSI đổi dấu. Độ lớn của lâm sàng dao động (Δ −0,0377 đến −0,0180).
 - [[ĐIỀN: điểm yếu phát sinh khi có số đo, ví dụ chặng nào còn kém]]
 
 ## 5. Dọn trước khi demo (12:00–12:40)
