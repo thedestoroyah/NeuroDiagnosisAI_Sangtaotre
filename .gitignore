@@ -43,3 +43,6 @@ research/prognosis/runs/**/*.pth
 research/prognosis/runs/rehearsal/
 research/prognosis/runs_v2/**/*.pth
 research/prognosis/runs_v2/rehearsal/
+
+# Dữ liệu đánh giá hackathon (giải nén từ zip, không commit)
+backend/eval_data/
