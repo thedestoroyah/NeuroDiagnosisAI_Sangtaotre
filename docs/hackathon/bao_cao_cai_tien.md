@@ -3,7 +3,9 @@ title: "NeuroDiagnosis AI: Đánh giá lâm sàng đầu-cuối và thống nh�
 subtitle: "Báo cáo cải tiến, Chặng 2 Sáng tạo trẻ, 28/11/2026"
 ---
 
-> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu trong báo cáo đo trên bộ dữ liệu công khai (Roboflow, BRISC 2025, TCGA/CPTAC/IvyGAP), đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
+> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu trong báo cáo đo trên bộ dữ liệu công khai (Roboflow, BRISC 2025, TCGA/CPTAC/IvyGAP), MRI đo theo ảnh, tiên lượng đo theo bệnh nhân, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
+
+**Kết quả chính.** 72/107 (67,29%, KTC 95% 57,94%–75,45%) ảnh có u đạt cả định vị và phân loại trên tập không bị cờ gần trùng.
 
 ## 1. Vấn đề và phạm vi
 
@@ -13,30 +15,33 @@ Báo cáo của chặng trước nêu các chỉ số theo từng mô-đun (phá
 2. Chỉ số DenseNet169 xuất hiện ở hai giá trị (97,46% và 97,55%) giữa các nguồn.
 3. Chưa kiểm tra dữ liệu huấn luyện và dữ liệu kiểm thử có trùng nhau hay không, và chưa đo mô thức nào đóng góp bao nhiêu cho tiên lượng.
 
-Phạm vi cải tiến: đo lại, đối soát và hiển thị minh bạch. Nhóm **không huấn luyện lại** mô hình nào trong thời gian này.
+Phạm vi cải tiến: đo lại, đối soát và hiển thị minh bạch. Nhóm giữ trọng số chẩn đoán; phần tiên lượng dùng dự đoán ngoài fold để so sánh mô thức.
 
 ## 2. Phương pháp đo (khóa trước khi chạy)
 
 | Nội dung | Quy ước |
 |---|---|
-| Tập đo MRI | BRISC424: 424 ảnh chọn từ BRISC 2025 (seed 42): 116 glioma, 102 meningioma, 108 pituitary, 98 không u. Số chính thức lấy từ tập con đã loại ảnh gần trùng ảnh huấn luyện; báo thêm toàn bộ 424 ảnh kèm cảnh báo |
-| Tập đo phân đoạn | Tập `test` của bộ SegmentationTumor v4 (Roboflow, CC BY 4.0): 106 ảnh có mặt nạ |
+| Tập đo MRI | BRISC424: 424 ảnh chọn từ BRISC 2025 (seed 42): 116 glioma, 102 meningioma, 108 pituitary, 98 không u. Số chính thức lấy từ tập con đã loại ảnh bị gắn cờ gần trùng; báo thêm toàn bộ 424 ảnh kèm cảnh báo |
+| Tập đo phân đoạn | Cùng tập BRISC; so với mặt nạ tham chiếu trong ROI dự đoán và trên toàn ảnh |
 | Ngưỡng | YOLO conf 0,25; ROI đúng khi IoU ≥ 0,5; ảnh gần trùng khi khoảng cách Hamming dHash 64 bit ≤ 6 |
 | Khoảng tin cậy | Wilson 95% cho tỷ lệ; bootstrap 1000 mẫu (seed 0) cho chênh lệch C-index |
 | Tiên lượng | Out-of-fold 5 fold trên train+val (764 ca), cấu hình triển khai v2 (1000 gen, 23 epoch, 5 seed); **không đọc tập test** vì tập này đã dùng 2 lần |
 
-Mọi con số trong báo cáo lấy từ các file `backend/evaluation/results/*.json` của mã nguồn, có ghi tên file.
+Notebook chạy trên Colab với Python 3.13.16, PyTorch 2.14.1+cu130, thiết bị CUDA và mã nguồn `7a7d800`. Ứng dụng Docker CPU dùng PyTorch 2.5.1. Phiên bản thư viện và thiết bị khác nhau; chưa đo độ tương đồng số học giữa hai môi trường trên toàn tập. Nguồn: `input_provenance.json` và cấu hình ứng dụng.
+
+Các bảng MRI lấy từ `mri_e2e_summary.json`, `duplicates.json`, `segmentation_eval.json` và `roi_impact.json` trong `backend/evaluation/results/`. Bảng đối soát lịch sử lấy từ `metric_reconciliation.json`.
 
 ## 3. Đối soát số liệu
 
-| Chỉ số | Giá trị | Tập đo | Nguồn | Kết luận |
-|---|---|---|---|---|
-| DenseNet169 accuracy | 97,46% | 118 ROI cắt theo hộp nhãn nới 15%, tập test Roboflow | `densenet169.ipynb`, ô 9 (115/118 đúng) | Giữ, là trần trên của bộ phân loại |
-| DenseNet169 accuracy | 97,55% | 326 ảnh có u của Roboflow valid+test gộp (424 ảnh), ROI theo hộp nhãn | Báo cáo chặng trước, README, slide; file dự đoán `legacy_report/classification_3class_predictions.csv` (318/326 đúng) | **Giữ có điều kiện**: truy được nguồn nhưng không độc lập, vì valid đã dùng chọn checkpoint |
-| Accuracy end-to-end | 93,86% | Không rõ | Báo cáo chặng trước, README | **Rút**: giá trị 0,9386 duy nhất tìm thấy là Dice huấn luyện của DynUNet ở epoch 17 |
-| DynUNet Dice | 93,91% | Tập test SegmentationTumor v4 | `unetsegmentation.ipynb`, ô 11 | **Cảnh báo** rò rỉ dữ liệu (mục 4) |
-| DynUNet Dice | 92,77% | 326 ảnh có u của valid+test gộp, DynUNet so với mask nhãn ở không gian 256 | Báo cáo chặng trước, README; `legacy_report/segmentation_summary.csv` | **Giữ có điều kiện**: truy được nguồn, không độc lập, ROI theo mask nhãn |
-| Accuracy end-to-end (đo lại) | [[ĐIỀN: accuracy và KTC của tập con sạch (clean_subset) trong mri_e2e_summary.json]] | BRISC424, tập con loại ảnh gần trùng train | `mri_e2e_summary.json` | Số chính thức mới |
+| Chỉ số | Tập đo và cách diễn giải |
+|---|---|
+| DenseNet169 · 97,46% | 115/118 ROI của test Roboflow. Hộp nhãn được nới 15% trước khi phân loại. |
+| DenseNet169 · 97,55% | 318/326 ảnh có u của Roboflow valid + test, cắt theo hộp nhãn. Tập valid từng dùng để chọn checkpoint. |
+| Đầu-cuối cũ · 93,86% | Rút chỉ số này vì chưa truy được phép đo tương ứng. Giá trị gần nhất trong notebook là Dice khi huấn luyện DynUNet. |
+| Dice cũ · 93,91% | Test SegmentationTumor v4. Việc tên ảnh gốc xuất hiện ở train và test làm giảm độ tin cậy của phép đo cũ. |
+| Dice cũ · 92,77% | 326 ảnh có u trên Roboflow valid + test. Mặt nạ được đo trong ROI theo nhãn. |
+
+Các dòng lịch sử và nguồn notebook, CSV tương ứng có trong `metric_reconciliation.json`. Kết quả đầu-cuối mới trên BRISC được trình bày ở mục 5.
 
 Hai điều kiện giải thích vì sao 97,46% không phải hiệu năng của sản phẩm:
 
@@ -45,53 +50,55 @@ Hai điều kiện giải thích vì sao 97,46% không phải hiệu năng của
 
 ## 4. Kiểm trùng dữ liệu
 
-Phương pháp: dHash 64 bit trên ảnh xám, so từng cặp tập huấn luyện và kiểm thử của cả ba mô hình.
+Nhóm so ảnh xám bằng dHash 64 bit, Hamming ≤ 6 trên hai nguồn train đã cung cấp. Bộ phân loại dùng chung nguồn train phát hiện.
 
-| Tập kiểm | So với | Số ảnh | Ảnh gần trùng | Tỷ lệ |
-|---|---|---:|---:|---:|
-| Test phát hiện | Train phát hiện | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Test phát hiện | Train phân đoạn | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Test phân đoạn | Train phân đoạn | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Test phân đoạn | Train phát hiện | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
+| Tập kiểm | So với | Số ảnh | Có cờ | Tỷ lệ |
+| --- | --- | --- | --- | --- |
+| Test phát hiện | Train phát hiện | 424 | 268 | 63,21% |
+| Test phát hiện | Train phân đoạn | 424 | 231 | 54,48% |
+| Test phân đoạn | Train phân đoạn | 424 | 231 | 54,48% |
+| Test phân đoạn | Train phát hiện | 424 | 268 | 63,21% |
 
-Kiểm sơ bộ theo tên file gốc (trước hậu tố `.rf.<hash>` của Roboflow) cho thấy bộ phân đoạn có 91/99 tên gốc của tập test xuất hiện trong tập train, vì Roboflow tăng cường nhiều bản từ cùng một ảnh gốc. Bộ phát hiện không trùng tên giữa train, valid và test. Số liệu theo pixel ở bảng trên thay cho kiểm tra theo tên.
+Trên 424 ảnh BRISC, 272 ảnh bị gắn cờ gần trùng với ít nhất một nguồn train. Hai phép so dùng cùng tập ảnh BRISC nên không cộng các dòng. Trong 152 ảnh còn lại có 107 ảnh có u. Đối chiếu SHA-256 ghi nhận **0 ảnh trùng từng byte** với hai thư mục đã quét. Nén lại hay đổi kích thước có thể làm đổi SHA-256. Nguồn chi tiết: `training_overlap_audit.json` trong gói kết quả của Đăng, đã đối chiếu mã băm manifest với `input_provenance.json`.
 
-DynUNet: Dice trên tất cả ảnh [[ĐIỀN: dice_mean]], sau khi loại ảnh trùng [[ĐIỀN: dice_mean_clean]] (`segmentation_eval.json`).
+Trên 290 ảnh có u đã phát hiện, Dice trong ROI là 0,8097 và IoU là 0,7109. Khi loại 163 ảnh bị cờ so với train phân đoạn, 127 ảnh còn lại có Dice 0,8339 và IoU 0,7421. Trên toàn bộ 326 ảnh có u, Dice toàn ảnh tính ca bỏ sót bằng 0 là 0,7089. Nguồn: `segmentation_eval.json`.
 
-## 5. Kết quả end-to-end và bảng lỗi theo từng chặng
+## 5. Kết quả đầu-cuối trên ảnh có u
 
-Chạy đúng như sản phẩm: ảnh vào, YOLO (ra hộp), cắt ROI, DynUNet, DenseNet169, nhãn ra, trên tập BRISC424 (424 ảnh).
+**Số chính thức sau khi loại ảnh bị cờ: 72/107 (67,29%, KTC 95% 57,94%–75,45%).** Để đạt, ảnh phải có hộp dự đoán với IoU ít nhất 0,5 so với hộp bao mặt nạ, đồng thời có nhãn phân loại đúng. Phân đoạn được chấm riêng bằng Dice.
 
-| Chặng | Số ảnh vào | Số lỗi | Tỷ lệ | KTC 95% |
-|---|---:|---:|---:|---|
-| Bỏ sót u (ảnh có u, YOLO không ra hộp) | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Báo u trên ảnh không u | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| ROI lệch (IoU < 0,5 với hộp nhãn) | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Phân loại sai trên ROI đúng | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
+**Tham chiếu trên toàn bộ 424 ảnh:** 208/326 (63,80%, KTC 95% 58,45%–68,83%) ảnh có u đạt yêu cầu. Trong nhóm bị cờ, 136/219 ảnh có u đạt (62,10%). Tỷ lệ này thấp hơn nhóm không cờ. Khác biệt cơ cấu lớp giữa hai nhóm giới hạn suy luận về tác động của rò rỉ.
 
-**Accuracy end-to-end:** [[ĐIỀN: n_correct/n_tumor ảnh có u, accuracy, KTC 95%]].
+| Chặng | Ảnh vào | Lỗi | Tỷ lệ | KTC 95% |
+| --- | --- | --- | --- | --- |
+| Bỏ sót u: ảnh có u nhưng YOLO không ra hộp | 326 | 36 | 11,04% | 8,08%–14,91% |
+| Báo u trên ảnh không u | 98 | 1 | 1,02% | 0,18%–5,56% |
+| ROI lệch: IoU < 0,5 với hộp nhãn | 290 | 62 | 21,38% | 17,05%–26,46% |
+| Phân loại sai hoặc lỗi xử lý trên ROI đúng | 228 | 20 | 8,77% | 5,75%–13,16% |
 
-Trong 26 ảnh không u, [[ĐIỀN: n_normal_to_review]] ảnh không có hộp nào và được chuyển bác sĩ xác nhận (thẻ vàng). Báo cáo **không** tính các ảnh này là "chẩn đoán đúng âm tính", vì quy tắc an toàn của sản phẩm yêu cầu bác sĩ xác nhận mọi ca âm tính.
+Trên 98 ảnh không u, 97 ảnh không có hộp được chuyển cho bác sĩ xác nhận. Trong 108 ảnh u tuyến yên (pituitary), 104 ảnh có hộp phát hiện và 65 hộp đạt ngưỡng IoU. Hộp nhãn BRISC bao toàn bộ mặt nạ. Cần xem ảnh gốc, mặt nạ và hộp dự đoán để giải thích phần chênh trước khi quy nguyên nhân cho mô hình.
 
 ### Ảnh hưởng của cách cắt ROI lên phân loại
 
-| Cách cắt ROI | n | Accuracy | KTC 95% |
-|---|---:|---:|---|
-| Hộp nhãn nới 15% (cách của notebook) | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Hộp YOLO, không nới (sản phẩm hiện tại) | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Hộp YOLO nới 15% | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
+| Cách cắt | Đúng / tổng | Accuracy | KTC 95% |
+| --- | --- | --- | --- |
+| Hộp nhãn + nới 15%, cùng tiền xử lý classifier app | 277/326 | 84,97% | 80,68%–88,44% |
+| Hộp YOLO, không nới (app hiện tại) | 260/290 | 89,66% | 85,62%–92,66% |
+| Hộp YOLO + nới 15% | 267/290 | 92,07% | 88,38%–94,66% |
 
-[[ĐIỀN: một câu kết luận, và quyết định về việc có đổi cách cắt ROI trong sản phẩm hay không (luật quyết định ở spec mục 6, chỉ xét trên tập valid)]]
+Cùng quy ước hộp nhãn nới 15%, phân loại đạt 84,97% trên BRISC so với 97,46% trên test Roboflow. Mức giảm quan sát được khi đổi nguồn ảnh còn phụ thuộc quần thể và tiền xử lý. Trên 290 ảnh có hộp dự đoán, nới hộp 15% cho chênh lệch ghép cặp +2,41 điểm phần trăm (KTC 95% từ −0,69 đến +5,18 điểm). Khoảng này chứa 0. Nhóm giữ cách cắt hiện tại của sản phẩm. Nguồn: `roi_impact.json`.
 
 ## 6. Kiểm XAI với vùng chú thích
 
-| Phương pháp | Vùng tham chiếu | n | Pointing game | Năng lượng trong vùng |
-|---|---|---:|---:|---:|
-| ODAM (phát hiện) | Hộp nhãn trên ảnh gốc | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Finer-CAM (phân loại) | Hộp nhãn cắt theo ROI | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
-| Seg-Eigen-CAM (phân đoạn) | Mặt nạ nhãn | [[ĐIỀN]] | [[ĐIỀN]] | [[ĐIỀN]] |
+Pointing game là tỷ lệ ảnh mà đỉnh bản đồ nhiệt nằm trong vùng tham chiếu. Năng lượng trong vùng là tỷ phần tín hiệu bản đồ nhiệt nằm trong vùng đó.
 
-**Giới hạn quan trọng:** vùng tham chiếu là chú thích của bộ dữ liệu công khai trên Roboflow, chưa phải nhãn do bác sĩ xác minh. Kết quả cho biết bản đồ nhiệt có trùng chú thích hay không, chưa phải xác nhận lâm sàng. Số đánh giá bác sĩ thu được qua giao diện: [[ĐIỀN: total từ expert_xai, hoặc "chưa có"]].
+| Phương pháp | Vùng tham chiếu | Ảnh | Pointing game | Năng lượng trong vùng |
+| --- | --- | --- | --- | --- |
+| ODAM (phát hiện) | hộp nhãn suy từ mask trên ảnh gốc | 291 | 91,07% | 77,29% |
+| Finer-CAM (phân loại) | hộp nhãn cắt theo ROI đúng | 228 | 96,49% | 84,27% |
+| Seg-Eigen-CAM | Mặt nạ BRISC | 290 | 87,24% | 70,52% |
+
+Nhãn tham chiếu là mặt nạ BRISC hoặc hộp suy từ mặt nạ. Chưa có bác sĩ xác nhận trong đợt đo. Ba hàng dùng những tập ảnh đủ điều kiện khác nhau. Nguồn: `mri_e2e_summary.json` và `segmentation_eval.json`.
 
 ## 7. Ảnh hưởng của việc bỏ từng mô thức lên tiên lượng
 
@@ -118,7 +125,7 @@ Nhận xét:
 ## 8. Xác nhận chuyên môn và giới hạn
 
 - Sản phẩm là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Mọi kết luận cuối cùng thuộc về bác sĩ.
-- Dữ liệu MRI của module chẩn đoán không có mã bệnh nhân. Đơn vị đo là ảnh. Kiểm trùng theo pixel chỉ bắt được ảnh gần như y hệt, không loại trừ được hai ảnh khác nhau của cùng một người nằm ở hai tập.
+- Dữ liệu MRI của module chẩn đoán không có mã bệnh nhân. Đơn vị đo là ảnh. Kiểm trùng theo pixel chỉ sàng lọc ảnh có hình thức tương tự, không loại trừ được hai ảnh khác nhau của cùng một người nằm ở hai tập.
 - Hai module chẩn đoán và tiên lượng dùng hai bộ dữ liệu độc lập, không có khóa nối. "Cùng bệnh nhân" ở phần ablation nghĩa là ghép cặp trong module tiên lượng.
 - Chưa có bác sĩ chấm bản đồ XAI trong thời gian thi. Kênh chấm theo từng phương pháp đã được sửa (trước đây mọi đánh giá bị ghi là `gradcam`).
 - Chưa có thẩm định lâm sàng tiền cứu.
@@ -137,7 +144,7 @@ Không đổi các quy tắc an toàn: MRI không đọc được vẫn trả th
 
 ## 10. Hạn chế còn lại
 
-- Kết quả end-to-end [[ĐIỀN: nhận định ngắn: thấp hơn hay gần chỉ số theo mô-đun, vì sao]].
+- Tỷ lệ đầu-cuối gồm cả ảnh bỏ sót và hộp lệch. Chỉ riêng nhóm hộp đạt ngưỡng, phân loại đúng 208/228 ảnh.
 - Tập đo MRI nhỏ (424 ảnh, trong đó chỉ phần không bị cờ gần trùng được tính là số chính thức), khoảng tin cậy còn rộng.
 - Nhãn tham chiếu XAI chưa phải nhãn bác sĩ.
 - Ablation đo trên 3 seed chia fold; độ lớn đóng góp của lâm sàng còn dao động (Δ từ −0,0377 đến −0,0180), nên báo dải thay vì một số.
@@ -145,8 +152,8 @@ Không đổi các quy tắc an toàn: MRI không đọc được vẫn trả th
 
 ## 11. Khai báo sử dụng AI, mã nguồn và dữ liệu bên ngoài
 
-- **AI hỗ trợ lập trình:** nhóm dùng Claude (Anthropic) qua công cụ Claude Code để lập kế hoạch, viết mã, viết kiểm thử và soạn tài liệu. Nhóm kiểm tra kết quả bằng kiểm thử tự động và bằng cách mở giao diện, tệp PDF thật để xem.
+- **AI hỗ trợ lập trình:** nhóm dùng Claude Code (Anthropic) và Codex (OpenAI) để lập kế hoạch, viết mã, viết kiểm thử và soạn tài liệu. Nhóm kiểm tra kết quả bằng kiểm thử tự động và bằng cách mở giao diện, tệp PDF thật để xem.
 - **Mô hình tiền huấn luyện:** DenseNet121 ImageNet (backbone trích đặc trưng cho nhánh tiên lượng).
-- **Dữ liệu ảnh MRI:** Brain-Tumor-Detection v2 và SegmentationTumor v4 trên Roboflow Universe (CC BY 4.0).
+- **Dữ liệu ảnh MRI:** BRISC 2025 dùng cho phép đo mới. Nguồn huấn luyện và đối soát lịch sử gồm Brain-Tumor-Detection v2 và SegmentationTumor v4 trên Roboflow Universe (CC BY 4.0).
 - **Dữ liệu tiên lượng:** các nguồn công khai TCGA-GBM, TCGA-LGG, CPTAC-GBM, IvyGAP và các nguồn khác ghi trong README (899 bệnh nhân).
 - **Mã nguồn:** toàn bộ trong kho mã nguồn đã nộp; thư viện bên thứ ba theo `backend/requirements.txt` và `frontend/package.json`.

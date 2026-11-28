@@ -1,8 +1,8 @@
 # Minh chứng cải tiến: đã đổi gì, vì sao, bằng chứng gì
 
-Nộp làm "Link minh chứng cải tiến". Mọi số liệu lấy từ `backend/evaluation/results/*.json`; ảnh ở `docs/hackathon/anh/`. Chỗ `[[ĐIỀN]]` điền sau khi có số đo (lệnh kiểm còn sót ở cuối file).
+Nộp làm "Link minh chứng cải tiến". Mọi số liệu lấy từ `backend/evaluation/results/*.json`; ảnh ở `docs/hackathon/anh/`.
 
-> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu đo trên bộ dữ liệu công khai, đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
+> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu đo trên bộ dữ liệu công khai, MRI đo theo ảnh, tiên lượng đo theo bệnh nhân, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
 
 ## 1. Bảng tóm tắt
 
@@ -10,7 +10,7 @@ Nộp làm "Link minh chứng cải tiến". Mọi số liệu lấy từ `backe
 |---|---|---|---|
 | 1 | Đo end-to-end trên BRISC424 (424 ảnh), có bảng lỗi theo từng chặng | Chỉ số từng mô-đun không cho biết sai số tích lũy của cả dây chuyền | `mri_e2e_summary.json`; ảnh `01_evaluation_top.png` |
 | 2 | Đối soát số liệu: 97,46% (chỉ test) và 97,55% (valid+test) đã giải thích được, rút 93,86% | Hai con số DenseNet đo trên hai tập khác nhau; 93,86% không truy được nguồn | `metric_reconciliation.json`; ảnh `05_evaluation_reconciliation.png`; `README.md` |
-| 3 | Kiểm trùng theo pixel giữa train và test của ba mô hình | Bộ phân đoạn có 91/99 tên ảnh gốc của test nằm trong train (kiểm theo tên) | `duplicates.json`; `segmentation_eval.json`; ảnh `04_evaluation_dup_ablation.png` |
+| 3 | So ảnh BRISC với hai nguồn train MRI bằng dHash | 272/424 ảnh BRISC bị cờ gần trùng | `duplicates.json`; `segmentation_eval.json`; ảnh `04_evaluation_dup_ablation.png` |
 | 4 | So sánh ba cách cắt ROI | Notebook cắt theo hộp nhãn nới 15%, sản phẩm cắt theo hộp YOLO không nới | `mri_e2e_summary.json` (`classification_by_crop`); ảnh `03_evaluation_crop_xai.png` |
 | 5 | Ablation tiên lượng out-of-fold, ghép cặp trên đúng ca có mô thức, lặp 3 seed chia fold | Ablation cũ tắt WSI trên cả 135 ca test trong khi chỉ 24 ca có WSI; tập test đã khóa | `prognosis_ablation.json`, `prognosis_ablation_robustness.json`; commit `019aa33`, `95751ff`, `712bc9c` |
 | 6 | Kiểm XAI với vùng chú thích (ODAM, Seg-Eigen-CAM, Finer-CAM) | Chưa ai đo bản đồ nhiệt có trùng vùng u hay không | `mri_e2e_summary.json` (`xai_vs_annotation`), `segmentation_eval.json` |
@@ -21,12 +21,12 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 
 ## 2. Kịch bản demo (khoảng 5 phút)
 
-1. **Mở `/evaluation`.** Đọc câu giới hạn. Chỉ bảng lỗi theo chặng: [[ĐIỀN: mất bao nhiêu ảnh ở phát hiện, ở ROI, ở phân loại]]. Đọc accuracy end-to-end kèm khoảng tin cậy: [[ĐIỀN]].
-2. **Khối "Đối soát số liệu".** 97,46% (notebook, 118 ROI cắt theo hộp nhãn) khác 97,55% (báo cáo, 326 ảnh có u của valid+test gộp, không độc lập vì valid dùng chọn checkpoint). Số đo lại trên chính sản phẩm là [[ĐIỀN]].
-3. **Khối "So sánh cách cắt ROI".** Cùng mô hình phân loại, đổi cách cắt thì accuracy từ [[ĐIỀN]] xuống [[ĐIỀN]].
-4. **Khối "Kiểm trùng dữ liệu".** Bộ phân đoạn có [[ĐIỀN]] ảnh test gần trùng train; Dice từ [[ĐIỀN]] còn [[ĐIỀN]] sau khi loại.
+1. **Trang đánh giá.** Đúng đầu-cuối trên tập không cờ: 72/107 (67,29%, KTC 95% 57,94%–75,45%). Tham chiếu toàn bộ 424 ảnh: 208/326 (63,80%, KTC 95% 58,45%–68,83%). Trong số ảnh có u, 36 ảnh bị bỏ sót, 62 hộp lệch, 20 nhãn sai trên ROI đạt ngưỡng.
+2. **Đối soát.** Hai số DenseNet cũ thuộc các tập Roboflow khác nhau. Cùng quy ước hộp nhãn nới 15%, phân loại đạt 84,97% trên BRISC so với 97,46% trên test Roboflow. Mức giảm quan sát được khi đổi nguồn ảnh còn phụ thuộc quần thể và tiền xử lý.
+3. **Cách cắt ROI.** Trên 290 ảnh có hộp dự đoán, nới hộp 15% cho chênh lệch ghép cặp +2,41 điểm phần trăm (KTC 95% từ −0,69 đến +5,18 điểm). Khoảng này chứa 0. Nhóm giữ cách cắt hiện tại của sản phẩm. Nguồn: `roi_impact.json`. Trong 108 ảnh u tuyến yên (pituitary), 104 ảnh có hộp phát hiện và 65 hộp đạt ngưỡng IoU. Hộp nhãn BRISC bao toàn bộ mặt nạ. Cần xem ảnh gốc, mặt nạ và hộp dự đoán để giải thích phần chênh trước khi quy nguyên nhân cho mô hình.
+4. **Kiểm trùng và phân đoạn.** Trên 424 ảnh BRISC, 272 ảnh bị gắn cờ gần trùng với ít nhất một nguồn train. Hai phép so dùng cùng tập ảnh BRISC nên không cộng các dòng. Trong 152 ảnh còn lại có 107 ảnh có u. Đối chiếu SHA-256 ghi nhận **0 ảnh trùng từng byte** với hai thư mục đã quét. Nén lại hay đổi kích thước có thể làm đổi SHA-256. Nguồn chi tiết: `training_overlap_audit.json` trong gói kết quả của Đăng, đã đối chiếu mã băm manifest với `input_provenance.json`. Trên 290 ảnh có u đã phát hiện, Dice trong ROI là 0,8097 và IoU là 0,7109. Khi loại 163 ảnh bị cờ so với train phân đoạn, 127 ảnh còn lại có Dice 0,8339 và IoU 0,7421. Trên toàn bộ 326 ảnh có u, Dice toàn ảnh tính ca bỏ sót bằng 0 là 0,7089.
 5. **Khối "Tiên lượng khi bỏ mô thức".** Bỏ RNA giảm 0,0988 C-index (178 ca), bỏ MRI giảm 0,0636 (730 ca), bỏ lâm sàng giảm 0,0377 (764 ca), bỏ WSI không phân biệt được với 0 (151 ca).
-6. **Mở ca `DEMO-KHONG-U`:** thẻ vàng, vẫn chờ bác sĩ. **Mở ca có u:** chấm Finer-CAM, quay lại `/evaluation` thấy số lượt tăng. (Trước giờ demo xóa các đánh giá thử, xem mục 5.)
+6. **Ca demo.** Mở thẻ vàng chờ xác nhận ở DEMO-KHONG-U và xem ba hàng chấm XAI trên ca có u. Khi trình diễn, giữ nguyên số lượt bác sĩ đã xác minh.
 7. **Tải PDF ca có u:** câu giới hạn có trên PDF, giờ là GMT+7.
 
 ## 3. Câu hỏi dự kiến và cách trả lời
@@ -34,8 +34,8 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 | Hội đồng hỏi | Trả lời |
 |---|---|
 | "97,55% là sai à?" | "Không sai nhưng đo trên tập khác. 97,55% là 318/326 ảnh có u của tập valid+test gộp; valid đã dùng để chọn checkpoint nên số hơi lạc quan. 97,46% là riêng tập test, 118 ROI. Cả hai cắt ROI theo hộp nhãn nên là trần trên của bộ phân loại, không phải hiệu năng của cả hệ thống." |
-| "Vậy hệ thống chính xác bao nhiêu?" | "Trên tập BRISC424 đã loại ảnh gần trùng train, đúng đầu-cuối [[ĐIỀN]], khoảng tin cậy [[ĐIỀN]]. Phần lớn sai số đến từ [[ĐIỀN: chặng nào]]." |
-| "Có rò rỉ dữ liệu không?" | "Bộ phát hiện không trùng giữa train và test. Bộ phân đoạn có [[ĐIỀN]] ảnh test gần trùng train nên Dice 93,91% ban đầu bị thổi phồng; chúng em báo cả hai số." |
+| Vậy hệ thống chính xác bao nhiêu? | 72/107 (67,29%, KTC 95% 57,94%–75,45%) ảnh có u trên tập không cờ. 208/326 (63,80%, KTC 95% 58,45%–68,83%) trên toàn bộ ảnh có u. |
+| Có rò rỉ dữ liệu không? | Trong nhóm bị cờ, 136/219 ảnh có u đạt (62,10%). Tỷ lệ này thấp hơn nhóm không cờ. Khác biệt cơ cấu lớp giữa hai nhóm giới hạn suy luận về tác động của rò rỉ. Phép so SHA-256 ghi nhận 0 ảnh trùng từng byte, nhưng vẫn có thể có các phiên bản khác của cùng ảnh. |
 | "Đơn vị là bệnh nhân hay ảnh?" | "Là ảnh. Bộ dữ liệu MRI công khai không có mã bệnh nhân nên không loại trừ được hai ảnh của cùng một người ở hai tập. Ablation tiên lượng thì ghép cặp theo bệnh nhân vì bộ đó có mã." |
 | "Nhãn chuyên gia đâu?" | "Chưa có bác sĩ chấm trong thời gian thi. Vùng tham chiếu cho XAI là chú thích của bộ dữ liệu công khai. Kênh bác sĩ chấm theo từng phương pháp đã sửa xong và hiện số lượt trên trang `/evaluation`." |
 | "Sao không đo tiên lượng trên tập test?" | "Tập test đã dùng hai lần, mọi lần đo thêm làm số liệu bị lạc quan, nên khóa. Chúng em đo out-of-fold trên train+val." |
@@ -48,20 +48,19 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 - Nhãn XAI chưa phải nhãn bác sĩ.
 - Chưa có kiểm chứng ngoài tập dữ liệu công khai, chưa có thẩm định lâm sàng tiền cứu.
 - Ablation đo trên 3 seed chia fold: dấu ổn định với MRI, RNA, lâm sàng; WSI đổi dấu. Độ lớn của lâm sàng dao động (Δ −0,0377 đến −0,0180).
-- [[ĐIỀN: điểm yếu phát sinh khi có số đo, ví dụ chặng nào còn kém]]
+- Trong 108 ảnh u tuyến yên (pituitary), 104 ảnh có hộp phát hiện và 65 hộp đạt ngưỡng IoU. Hộp nhãn BRISC bao toàn bộ mặt nạ. Cần xem ảnh gốc, mặt nạ và hộp dự đoán để giải thích phần chênh trước khi quy nguyên nhân cho mô hình.
 
 ## 5. Dọn trước khi demo (12:00–12:40)
 
-- [ ] Xóa các đánh giá thử trong bảng `expert_validations` do kiểm thử tạo (An đã tạo 1 dòng cho ảnh số 6, Finer-CAM 4 sao), hoặc nói rõ đó là đánh giá thử của nhóm.
+- [ ] Đối chiếu số lượt xác nhận thật và loại lượt thử do nhóm tạo trước buổi bảo vệ.
 - [ ] `docker compose -f docker-compose.local.yml up -d --force-recreate backend worker frontend`, đăng nhập lại, mở đủ 4 ca demo.
 - [ ] Mở `/evaluation` (không `?mock=1`), xác nhận mọi khối có số thật, không còn "Dữ liệu minh họa".
 - [ ] Mở PDF thật: không chữ đè ô, giờ đúng GMT+7.
 - [ ] Xuất báo cáo: `pandoc docs/hackathon/bao_cao_cai_tien.md -o docs/hackathon/bao_cao_cai_tien.docx`, mở file Word xem bảng không vỡ.
 - [ ] Nộp 4 link HTTPS: mã nguồn, sản phẩm chạy thử, báo cáo, minh chứng (trang này).
 
-## 6. Lệnh kiểm còn sót chỗ điền
+## 6. Nguồn đối chiếu
 
-```bash
-grep -n "\[\[ĐIỀN" docs/hackathon/bao_cao_cai_tien.md docs/hackathon/minh_chung.md   # phải rỗng trước khi nộp
-grep -n "97.55\|93.86" README.md   # mỗi dòng còn lại phải có chú thích nguồn hoặc nhãn "rút"
-```
+Notebook chạy trên Colab với Python 3.13.16, PyTorch 2.14.1+cu130, thiết bị CUDA và mã nguồn `7a7d800`. Ứng dụng Docker CPU dùng PyTorch 2.5.1. Phiên bản thư viện và thiết bị khác nhau; chưa đo độ tương đồng số học giữa hai môi trường trên toàn tập. Nguồn: `input_provenance.json` và cấu hình ứng dụng.
+
+XAI trên BRISC dùng mặt nạ và hộp suy từ mặt nạ. Chưa có bác sĩ xác nhận. Số đo chi tiết nằm trong bảng XAI của báo cáo cải tiến. Ca lỗi để bảo vệ và lưới ảnh riêng được mô tả ở [bảng 15 ca](anh/failure_cases.md).
