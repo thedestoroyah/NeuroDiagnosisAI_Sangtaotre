@@ -2,6 +2,8 @@
 
 > Dành cho agent: làm lần lượt từng task, đánh dấu `- [x]` khi xong. Đọc `AGENTS.md`, `docs/hackathon/spec.md` mục 6 và `docs/hackathon/plan_chung.md` mục 2 trước. Schema JSON ở `plan_chung.md` mục 2 là bắt buộc. Chỉ sửa file trong mục "Files" của task. Nhánh: `dang/eval`.
 
+> **Cập nhật 28/11 (Đạt): thay đổi so với bản đầu.** (1) Tập đo MRI chính là BRISC424 (spec G8), D1–D3 và D5 làm bằng notebook `notebooks/brisc424_mri/`, không bắt buộc đúng tên file trong plan, miễn JSON ra đúng khóa ở `plan_chung.md` mục 2. (2) **D4 (router và `metric_reconciliation.json`) đã do Đạt làm xong trên `main`, đừng viết lại.** (3) Nhánh chỉ chứa `notebooks/brisc424_mri/`, không đưa `Hackathon_chuan_bi/` hay file ngoài phạm vi vào repo.
+
 **Mục tiêu:** đo sai số dây chuyền MRI trên cùng 142 ảnh test, kiểm trùng dữ liệu, đo phân đoạn, và đưa kết quả ra `GET /evaluation/summary`.
 
 **Tech:** Python 3.10, numpy, opencv (`cv2`), PIL, FastAPI, pytest; mô hình nạp qua `TumorAnalysisPipeline` (`backend/ai_core/pipeline.py:104`).
