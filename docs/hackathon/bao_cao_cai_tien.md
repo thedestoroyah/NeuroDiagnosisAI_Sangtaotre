@@ -78,6 +78,8 @@ Trên 290 ảnh có u đã phát hiện, Dice trong ROI là 0,8097 và IoU là 0
 | ROI lệch: IoU < 0,5 với hộp nhãn | 290 | 62 | 21,38% | 17,05%–26,46% |
 | Phân loại sai hoặc lỗi xử lý trên ROI đúng | 228 | 20 | 8,77% | 5,75%–13,16% |
 
+![Hình 1. Tỷ lệ lỗi theo từng chặng của dây chuyền MRI trên 424 ảnh BRISC (khoảng tin cậy Wilson 95%).](figures/fig_stage_errors.png)
+
 Trên 98 ảnh không u, 97 ảnh không có hộp được chuyển cho bác sĩ xác nhận. Trong 108 ảnh u tuyến yên (pituitary), 104 ảnh có hộp phát hiện và 65 hộp đạt ngưỡng IoU.
 
 Phân tích tọa độ của 62 ảnh có IoU dưới 0,5 cho thấy hộp YOLO phủ ít nhất 90% hộp nhãn ở 42 ảnh. Ở 4 ảnh, ít nhất 90% hộp YOLO nằm trong hộp nhãn. Có 7 ảnh chồng lấn một phần và 9 ảnh hoàn toàn không chồng lấn (7 glioma, 2 meningioma). Riêng u tuyến yên, hộp YOLO phủ ít nhất 90% hộp nhãn ở 37/39 ảnh lệch. Hộp nhãn BRISC được suy từ mặt nạ, nên độ rộng hộp có thể làm giảm IoU dù hai hộp cùng phủ vùng tổn thương.
@@ -100,6 +102,8 @@ Số chính thức dùng ngưỡng IoU ≥ 0,5 đã khóa trước khi chạy. C
 | Hộp nhãn + nới 15%, cùng tiền xử lý classifier app | 277/326 | 84,97% | 80,68%–88,44% |
 | Hộp YOLO, không nới (app hiện tại) | 260/290 | 89,66% | 85,62%–92,66% |
 | Hộp YOLO + nới 15% | 267/290 | 92,07% | 88,38%–94,66% |
+
+![Hình 2. Độ chính xác phân loại theo cách cắt ROI (khoảng tin cậy Wilson 95%).](figures/fig_crop_accuracy.png)
 
 Cùng quy ước hộp nhãn nới 15%, phân loại đạt 84,97% trên BRISC so với 97,46% trên test Roboflow. Mức giảm quan sát được khi đổi nguồn ảnh còn phụ thuộc quần thể và tiền xử lý. Trên 290 ảnh có hộp dự đoán, nới hộp 15% cho chênh lệch ghép cặp +2,41 điểm phần trăm (KTC 95% từ −0,69 đến +5,18 điểm). Khoảng này chứa 0. Nhóm giữ cách cắt hiện tại của sản phẩm. Nguồn: `roi_impact.json`.
 
@@ -125,6 +129,8 @@ Nhãn tham chiếu là mặt nạ BRISC hoặc hộp suy từ mặt nạ. Chưa 
 | WSI | 151 | 0,7529 | 0,7482 | −0,0047 | −0,0230 đến +0,0125 |
 | RNA | 178 | 0,7550 | 0,6562 | −0,0988 | −0,1511 đến −0,0482 |
 | Lâm sàng | 764 | 0,6597 | 0,6220 | −0,0377 | −0,0517 đến −0,0240 |
+
+![Hình 3. Thay đổi C-index khi bỏ từng mô thức, ghép cặp trên đúng các ca có mô thức đó (khoảng tin cậy bootstrap 95%).](figures/fig_ablation_forest.png)
 
 (Nguồn: `prognosis_ablation.json`, giao thức ghi trong trường `protocol` của file.)
 
