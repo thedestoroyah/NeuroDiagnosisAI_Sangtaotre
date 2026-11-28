@@ -1,0 +1,28 @@
+{
+  "n_flagged_cases": 272,
+  "cases_with_min_distance_at_most": {
+    "0": 4,
+    "1": 28,
+    "2": 49,
+    "3": 109,
+    "4": 170,
+    "5": 221,
+    "6": 272
+  },
+  "accuracy_by_group": {
+    "strict_le_2": {
+      "n_tumor": 40,
+      "n_correct": 26
+    },
+    "loose_3_to_6": {
+      "n_tumor": 179,
+      "n_correct": 110
+    },
+    "no_match": {
+      "n_tumor": 107,
+      "n_correct": 72
+    }
+  },
+  "schema_version": 1,
+  "note": "Cờ gần trùng dùng dHash 64 bit với Hamming ≤ 6 (ngưỡng rộng); khớp chặt là Hamming ≤ 2. Không có cặp nào trùng từng byte (exact_bytes). Đơn vị là ảnh, không phải bệnh nhân."
+}

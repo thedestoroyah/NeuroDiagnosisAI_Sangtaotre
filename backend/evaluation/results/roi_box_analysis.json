@@ -1,0 +1,40 @@
+{
+  "n_mislocated": 62,
+  "by_class": {
+    "glioma": {
+      "partial_overlap": 4,
+      "pred_inside_label": 4,
+      "pred_contains_label": 3,
+      "no_overlap": 7
+    },
+    "meningioma": {
+      "partial_overlap": 1,
+      "no_overlap": 2,
+      "pred_contains_label": 2
+    },
+    "pituitary": {
+      "pred_contains_label": 37,
+      "partial_overlap": 2
+    }
+  },
+  "by_kind": {
+    "partial_overlap": 7,
+    "pred_inside_label": 4,
+    "pred_contains_label": 42,
+    "no_overlap": 9
+  },
+  "e2e_sensitivity": {
+    "all": {
+      "n_tumor": 326,
+      "iou_ge_0_5": 208,
+      "any_iou": 260
+    },
+    "primary": {
+      "n_tumor": 107,
+      "iou_ge_0_5": 72,
+      "any_iou": 88
+    }
+  },
+  "schema_version": 1,
+  "note": "Hộp nhãn BRISC là hộp bao toàn bộ mặt nạ nhị phân hóa, không phải hộp do người vẽ; kiểu lệch cho biết IoU thấp là do hộp YOLO to hơn/nhỏ hơn hay do rơi vào vùng khác."
+}
