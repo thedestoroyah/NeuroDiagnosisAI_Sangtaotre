@@ -47,6 +47,16 @@ class OofTest(unittest.TestCase):
             self.assertAlmostEqual(r["delta"], r["c_drop"] - r["c_full"], places=4)
             self.assertEqual(len(r["delta_ci95"]), 2)
 
+    def test_ablation_rows_uses_explicit_availability_when_rna_not_encoded(self):
+        # Lỗi thật khi chạy: danh sách bệnh nhân gốc có rna=None (RNA chỉ mã hóa theo fold) nên HAS["rna"] rỗng.
+        patients = [replace(p, rna=None) for p in _fake_patients(30, 0)]
+        rng = np.random.default_rng(2)
+        preds = {k: rng.normal(size=30) for k in KEYS}
+        available = {"rna": np.arange(30) % 2 == 0}
+        rows = {r["modality"]: r for r in ablation_rows(patients, preds, n_boot=20, available=available)}
+        self.assertEqual(rows["rna"]["n"], 15)
+        self.assertEqual(rows["mri"]["n"], sum(HAS["mri"](p) for p in patients))
+
     def test_drops_mark_modality_missing(self):
         p = _fake_patients(5, 0)[1]
         self.assertIsNone(DROPS["mri"](p).mri)

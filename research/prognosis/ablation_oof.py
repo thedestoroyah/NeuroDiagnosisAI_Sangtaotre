@@ -96,17 +96,29 @@ def oof_predictions(
     return out
 
 
-def ablation_rows(patients: list[Patient], preds: dict[str, np.ndarray], n_boot: int = 1000) -> list[dict]:
+def ablation_rows(
+    patients: list[Patient],
+    preds: dict[str, np.ndarray],
+    n_boot: int = 1000,
+    available: dict[str, np.ndarray] | None = None,
+) -> list[dict]:
     """Bảng ablation đúng schema `rows` của prognosis_ablation.json.
 
     Mỗi dòng tính trên đúng các ca có mô thức đó: c_full, c_drop là C-index của risk đủ và risk bỏ mô thức,
     delta = c_drop - c_full, delta_ci95 là bootstrap ghép cặp (cùng chỉ số lấy mẫu cho cả hai).
+
+    Args:
+        available: mảng bool "ca có mô thức" theo khóa mô thức, ghi đè HAS. Bắt buộc với rna khi `patients`
+            chưa mã hóa RNA (RNA chỉ được mã hóa theo từng fold).
     """
     times = np.array([p.time for p in patients])
     events = np.array([p.event for p in patients])
     rows = []
     for modality in MODALITIES:
-        idx = np.array([i for i, p in enumerate(patients) if HAS[modality](p)])
+        if available is not None and modality in available:
+            idx = np.flatnonzero(available[modality])
+        else:
+            idx = np.array([i for i, p in enumerate(patients) if HAS[modality](p)], dtype=int)
         full, dropped = preds["full"][idx], preds[modality][idx]
         t, e = times[idx], events[idx]
         c_full = round(_c_index_arrays(full, t, e), 4)
@@ -149,6 +161,9 @@ def main() -> None:
         return encoded, len(columns)
 
     preds = oof_predictions(patients, make_folds(rows), prepare_fold, seeds, EPOCHS, TrainConfig())
+    # Lưu dự đoán trước khi tổng hợp để lỗi ở bước sau không làm mất công huấn luyện.
+    np.savez(args.out.with_suffix(".preds.npz"), **preds)
+    available = {"rna": np.array([p.pid in rna_ids for p in patients])}
     times = np.array([p.time for p in patients])
     events = np.array([p.event for p in patients])
     report = {
@@ -159,7 +174,7 @@ def main() -> None:
         "n_patients": len(patients),
         "seeds": list(seeds),
         "c_index_full_all": round(_c_index_arrays(preds["full"], times, events), 4),
-        "rows": ablation_rows(patients, preds),
+        "rows": ablation_rows(patients, preds, available=available),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
