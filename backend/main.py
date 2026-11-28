@@ -10,7 +10,7 @@ load_dotenv()
 import models
 from database import engine, SessionLocal
 from utils import hash_password, reset_request_public_base_url, set_request_public_base_url
-from routers import upload, records, multimodal, inference, analysis, auth, admin
+from routers import upload, records, multimodal, inference, analysis, auth, admin, evaluation
 from agent.router import router as agent_router
 from neuroboard.router import router as neuroboard_router
 from neuroboard.seed import seed_neuroboard_demo
@@ -158,6 +158,9 @@ app.include_router(agent_router)
 
 # --- NeuroBoard collaboration feed ---
 app.include_router(neuroboard_router)
+
+# --- Đánh giá lâm sàng (số liệu đo end-to-end, kiểm trùng, ablation) ---
+app.include_router(evaluation.router)
 
 
 @app.get("/media/{bucket_name}/{object_name:path}")
