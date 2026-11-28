@@ -8,6 +8,7 @@ import {
   Upload, 
   History, 
   FileText, 
+  ClipboardCheck,
   Settings,
   BrainCircuit,
   MessagesSquare,
@@ -23,6 +24,7 @@ const navItems = [
   { name: "Tải lên DICOM/WSI", href: "/upload", icon: Upload },
   { name: "Lịch sử Chẩn đoán", href: "/history", icon: History },
   { name: "Báo cáo AI", href: "/reports", icon: FileText },
+  { name: "Đánh giá lâm sàng", href: "/evaluation", icon: ClipboardCheck },
   { name: "NeuroBoard", href: "/neuroboard", icon: MessagesSquare },
 ];
 
