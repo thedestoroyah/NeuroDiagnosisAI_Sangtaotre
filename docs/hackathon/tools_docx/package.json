@@ -1,0 +1,19 @@
+{
+  "name": "build",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "docx": "^9.16.0",
+    "jszip": "^3.10.2"
+  }
+}
