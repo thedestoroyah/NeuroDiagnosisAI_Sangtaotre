@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "rows": [
+    {
+      "metric": "DenseNet169 accuracy",
+      "value": "97,46%",
+      "population": "118 ROI cắt theo hộp nhãn (+15%), chỉ tập test Brain-Tumor-Detection v2 (độc lập hơn 97,55%)",
+      "source": "02_SourceCode/DenseNet169/densenet169.ipynb, ô 9",
+      "status": "Giữ, ghi là trần trên của bộ phân loại",
+      "status_kind": "keep"
+    },
+    {
+      "metric": "DenseNet169 accuracy",
+      "value": "97,55%",
+      "population": "326 ảnh có u của Roboflow valid+test (424 ảnh), ROI theo hộp nhãn",
+      "source": "Báo cáo mục 8.1.1; README dòng 397; slide 1, 7; legacy_report/classification_3class_predictions.csv",
+      "status": "Giữ có điều kiện: truy được nguồn (notebooks/brisc424_mri/references/legacy_report): 318/326 ảnh có u trên Roboflow valid+test (424 ảnh), cắt theo hộp nhãn; không độc lập vì valid đã dùng để chọn checkpoint",
+      "status_kind": "warn"
+    },
+    {
+      "metric": "Accuracy end-to-end",
+      "value": "93,86%",
+      "population": "không rõ",
+      "source": "Báo cáo mục 8.1.1; README dòng 357",
+      "status": "Rút: 0,9386 duy nhất tìm thấy là Dice train của DynUNet ở epoch 17",
+      "status_kind": "retract"
+    },
+    {
+      "metric": "DynUNet Dice test",
+      "value": "93,91%",
+      "population": "test SegmentationTumor v4",
+      "source": "02_SourceCode/UnetSegementation/runs/unetsegmentation.ipynb, ô 11",
+      "status": "Cảnh báo: phần lớn ảnh gốc của test trùng train (duplicates.json)",
+      "status_kind": "warn"
+    },
+    {
+      "metric": "DynUNet Dice",
+      "value": "92,77%",
+      "population": "326 ảnh có u của Roboflow valid+test (424 ảnh), DynUNet so với mask nhãn ở không gian 256",
+      "source": "Báo cáo mục 8.1.1; README dòng 356, 383; legacy_report/segmentation_summary.csv",
+      "status": "Giữ có điều kiện: truy được nguồn; không độc lập (gồm valid) và ROI cắt theo mask nhãn, không phải theo hộp YOLO",
+      "status_kind": "warn"
+    },
+    {
+      "metric": "Accuracy end-to-end (đo lại)",
+      "value": "xem mri_e2e_summary.json",
+      "population": "142 ảnh test Brain-Tumor-Detection v2",
+      "source": "backend/evaluation/results/mri_e2e_summary.json",
+      "status": "Số chính thức mới",
+      "status_kind": "new"
+    }
+  ]
+}
