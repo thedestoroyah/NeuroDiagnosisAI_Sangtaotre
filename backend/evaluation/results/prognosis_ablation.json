@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T08:36:22+07:00",
+  "protocol": "Out-of-fold 5 fold (make_folds), 1000 gen, 23 epoch, seed [0, 1, 2, 3, 4], train+val 764 ca, không đọc tập test; C-index gộp dự đoán các fold",
+  "n_patients": 764,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "c_index_full_all": 0.6597,
+  "rows": [
+    {
+      "modality": "mri",
+      "label": "Bỏ MRI",
+      "n": 730,
+      "c_full": 0.6611,
+      "c_drop": 0.5975,
+      "delta": -0.0636,
+      "delta_ci95": [
+        -0.0905,
+        -0.037
+      ]
+    },
+    {
+      "modality": "wsi",
+      "label": "Bỏ WSI",
+      "n": 151,
+      "c_full": 0.7529,
+      "c_drop": 0.7482,
+      "delta": -0.0047,
+      "delta_ci95": [
+        -0.023,
+        0.0125
+      ]
+    },
+    {
+      "modality": "rna",
+      "label": "Bỏ RNA",
+      "n": 178,
+      "c_full": 0.755,
+      "c_drop": 0.6562,
+      "delta": -0.0988,
+      "delta_ci95": [
+        -0.1511,
+        -0.0482
+      ]
+    },
+    {
+      "modality": "clinical",
+      "label": "Bỏ lâm sàng",
+      "n": 764,
+      "c_full": 0.6597,
+      "c_drop": 0.622,
+      "delta": -0.0377,
+      "delta_ci95": [
+        -0.0517,
+        -0.024
+      ]
+    }
+  ]
+}
