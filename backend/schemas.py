@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List, Any
+from typing import Optional, List, Any, Literal
 from datetime import datetime
 
 
@@ -233,8 +233,9 @@ class SurvivalCurveResponse(BaseModel):
 
 
 class ExpertValidationCreate(BaseModel):
-    rating: int
-    heatmap_method: str
+    # rating 1-5 sao; heatmap_method giới hạn trong danh sách đã biết (3 giá trị cuối giữ cho dữ liệu cũ)
+    rating: int = Field(ge=1, le=5)
+    heatmap_method: Literal["odam", "seg_eigen_cam", "finer_cam", "gradcam", "gradcam++", "layercam"]
     comments: Optional[str] = None
 
 
