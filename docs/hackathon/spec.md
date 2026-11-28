@@ -59,8 +59,8 @@
 
 | Mã | Tiêu chí | Cách kiểm |
 |---|---|---|
-| C1 | `backend/evaluation/results/mri_e2e_summary.json` tồn tại, đúng schema ở `plan_chung.md` mục 2.2, `dataset.n_images == 142`, `n_tumor == 116`, `n_normal == 26` | `python -c "import json;d=json.load(open('backend/evaluation/results/mri_e2e_summary.json'));assert d['dataset']['n_images']==142"` |
-| C2 | Trong `classification_by_crop`, dòng `gt_box_margin15` tái tạo notebook: accuracy = 0,9746 ± 0,0085 (tối đa lệch 1 ảnh trên 118) | đọc JSON |
+| C1 | `backend/evaluation/results/mri_e2e_summary.json` tồn tại, đúng schema ở `plan_chung.md` mục 2.2, `dataset.n_images == 424`, `n_tumor == 326`, `n_normal == 98` (tập BRISC424 của Đăng, xem G8), có khối `clean_subset` | `python -c "import json;d=json.load(open('backend/evaluation/results/mri_e2e_summary.json'));assert d['dataset']['n_images']==424 and d['clean_subset']"` |
+| C2 | (Tùy chọn, chỉ khi chạy thêm Roboflow test 142 ảnh) dòng `gt_box_margin15` tái tạo notebook: accuracy = 0,9746 ± 0,0085. Không bắt buộc: lời giải thích 97,46% so với 97,55% đã có từ file dự đoán cũ trong `notebooks/brisc424_mri/references/legacy_report/` | đọc JSON |
 | C3 | `duplicates.json` có đủ 4 cặp ở mục 2.3 của `plan_chung.md` | đọc JSON |
 | C4 | `segmentation_eval.json` có `dice_mean`, `dice_mean_clean` và `n_leaked` | đọc JSON |
 | C5 | `prognosis_ablation.json` có 4 dòng `mri`, `wsi`, `rna`, `clinical`, mỗi dòng có `n`, `c_full`, `c_drop`, `delta`, `delta_ci95` | đọc JSON |
@@ -81,10 +81,12 @@
 - G5. Ngưỡng YOLO giữ như app: `confidence_threshold = 0.25` (`backend/ai_core/architectures/yolo_net.py:14`).
 - G6. Script đo chạy được bằng CPU trong container backend; ước lượng 142 ảnh × 3–5 giây ≈ 7–12 phút. Có GPU thì nhanh hơn.
 - G7. **Đã xác nhận:** "Báo cáo cải tiến PDF/Word" là một file mới `docs/hackathon/bao_cao_cai_tien.md`, xuất ra **Word (.docx)** bằng pandoc, không sửa file báo cáo Word cũ của chặng trước.
+- G8. **Đã xác nhận (Đạt, 28/11 sau 09:25): tập đo MRI chính là BRISC424 do Đăng dựng**, thay cho Roboflow test 142 ảnh của bản spec đầu. Lý do chấp nhận: có mặt nạ trên cùng ảnh (đo được phát hiện, phân đoạn, XAI trên một tập), có 98 ảnh không u (bộ cũ chỉ 26), cơ cấu khớp tập 424 của báo cáo cũ. Hạn chế phải nói thẳng: Đăng tự đo thấy 272/424 ảnh gần trùng ảnh train (dHash ≤ 6) nên tập không độc lập; hộp nhãn là hộp bao quanh mặt nạ, không phải hộp do người vẽ riêng; `patient_id` trống vì không có mã bệnh nhân gốc.
+- G9. Router `GET /evaluation/summary` (task D4) do Đạt viết thay Đăng để Đăng dồn vào chạy mô hình; commit trên `main`. Đăng không viết lại.
 
 ## 6. Giao thức đo (khóa trước khi chạy; commit cùng spec)
 
-- Tập đo MRI: chỉ split `test` của 2 zip ở mục 2.6. **Không** dùng `valid` để báo cáo; `valid` chỉ dùng cho luật D7.
+- Tập đo MRI chính: **BRISC424** (424 ảnh Đăng dựng từ BRISC 2025, seed 42; 116 glioma, 102 meningioma, 108 pituitary, 98 không u). Số chính thức báo trên **tập con không bị cờ gần trùng train (dHash ≤ 6)**, đồng thời báo toàn bộ 424 kèm cảnh báo. Roboflow test 142 ảnh là tùy chọn (chỉ khi còn thời gian). Không dùng `valid` của Roboflow để báo cáo.
 - Ngưỡng cố định: YOLO conf 0,25; ROI đúng khi IoU ≥ 0,5; dHash 64 bit, gần trùng khi khoảng cách Hamming ≤ 6; pointing game là đỉnh heatmap rơi trong vùng tham chiếu; energy là tỷ lệ tổng heatmap nằm trong vùng tham chiếu.
 - Khoảng tin cậy: Wilson 95% cho tỷ lệ; bootstrap 1000 mẫu, seed 0, cho ΔC-index ghép cặp.
 - Tiên lượng R6: cấu hình đã triển khai (1000 gen phương sai lớn nhất, 23 epoch, 5 seed, ensemble trung bình), đúng 5 fold của `make_folds` (`research/prognosis/cv.py:59`), RNA mã hóa lại theo từng fold bằng `with_rna`. Mỗi fold train một lần, rồi dự đoán phần giữ lại ở 5 trạng thái: đủ mô thức, bỏ MRI, bỏ WSI, bỏ RNA, bỏ lâm sàng. Báo cáo trên tập con có mô thức đó. **Phương án khi chạy quá 40 phút:** dừng, chạy lại với 1 seed (seed 0) và ghi rõ là 1 seed. Không chọn cấu hình nào dựa trên kết quả này.
