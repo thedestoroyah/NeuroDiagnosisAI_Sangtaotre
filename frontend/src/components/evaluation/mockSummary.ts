@@ -1,7 +1,7 @@
 import type { EvaluationSummary } from "./types";
 
 export const EVALUATION_LIMITATIONS =
-  "NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu dưới đây đo trên bộ dữ liệu công khai (Roboflow, TCGA/CPTAC), đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.";
+  "NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu dưới đây đo trên bộ dữ liệu công khai (Roboflow, BRISC 2025, TCGA/CPTAC), đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.";
 
 /** Dữ liệu minh họa của plan chung, chỉ dùng khi người xem chọn chế độ mock. */
 export const MOCK_EVALUATION_SUMMARY: EvaluationSummary = {
