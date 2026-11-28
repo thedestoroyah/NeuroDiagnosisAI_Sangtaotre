@@ -36,7 +36,7 @@
 |---|---|---|
 | S1 | Bảng đối soát số liệu (nguồn, tập, n, giá trị, trạng thái giữ hoặc rút) và sửa README theo số đo lại | R1 |
 | S2 | Script kiểm trùng theo pixel (dHash) giữa mọi cặp tập train và test của 3 mô hình | R2 |
-| S3 | Script end-to-end MRI trên tập test phát hiện (142 ảnh): bảng lỗi từng chặng, accuracy end-to-end, phân loại theo 3 kiểu crop, XAI so với hộp nhãn, tập con "sạch" | R3, R4, R5, R7 |
+| S3 | Script/notebook end-to-end MRI trên tập BRISC424 (424 ảnh): bảng lỗi từng chặng, accuracy end-to-end, phân loại theo 3 kiểu crop, XAI so với hộp nhãn, tập con "sạch" | R3, R4, R5, R7 |
 | S4 | Script đánh giá phân đoạn trên tập test phân đoạn (106 ảnh): Dice/IoU kèm cờ rò rỉ, Seg-Eigen-CAM so với mask nhãn | R5, R7, R2 |
 | S5 | Script ablation tiên lượng out-of-fold trên train+val (764 ca), ghép cặp trên đúng các ca có mô thức đó | R6 |
 | S6 | Endpoint `GET /evaluation/summary` đọc các file kết quả và thống kê đánh giá XAI của bác sĩ | R8 |
@@ -74,12 +74,12 @@
 
 ## 5. Giả định (tự chọn, Đạt sửa nếu sai)
 
-- G1. "Cùng bệnh nhân" ở R3 nghĩa là mọi chặng MRI được đo trên **cùng 142 ảnh test**, không phải mỗi mô hình một tập. Với R6, nghĩa là ΔC-index tính ghép cặp trên **đúng các ca có mô thức đó**, cùng một dự đoán out-of-fold.
+- G1. "Cùng bệnh nhân" ở R3 nghĩa là mọi chặng MRI được đo trên **cùng một tập ảnh (BRISC424, G8)**, không phải mỗi mô hình một tập. Với R6, nghĩa là ΔC-index tính ghép cặp trên **đúng các ca có mô thức đó**, cùng một dự đoán out-of-fold.
 - G2. Bộ dữ liệu MRI không có mã bệnh nhân; đơn vị đo là ảnh. Nói thẳng điều này khi bảo vệ.
 - G3. **Đã xác nhận (Đạt, 07:55):** không có bác sĩ tham gia trong giờ thi. "Nhãn chuyên gia" tạm dùng hộp và mask chú thích của bộ dữ liệu Roboflow. Đây là nhãn chú thích công khai, chưa ai xác minh là của bác sĩ. Khối "Đánh giá của bác sĩ" trên `/evaluation` sẽ hiện n = 0 hoặc chỉ có đánh giá thử của nhóm; khi bảo vệ nói thẳng là chưa có.
 - G4. Ảnh test có nhiều hộp thì nhãn của ảnh lấy theo hộp lớn nhất (thực tế rất ít: 118 hộp trên 116 ảnh). YOLO được tính là "phát hiện đúng" nếu hộp tốt nhất của nó có IoU ≥ 0,5 với bất kỳ hộp nhãn nào.
 - G5. Ngưỡng YOLO giữ như app: `confidence_threshold = 0.25` (`backend/ai_core/architectures/yolo_net.py:14`).
-- G6. Script đo chạy được bằng CPU trong container backend; ước lượng 142 ảnh × 3–5 giây ≈ 7–12 phút. Có GPU thì nhanh hơn.
+- G6. Script đo chạy được bằng CPU trong container backend; ước lượng 424 ảnh × 3–5 giây ≈ 20–35 phút (GPU nhanh hơn). Có GPU thì nhanh hơn.
 - G7. **Đã xác nhận:** "Báo cáo cải tiến PDF/Word" là một file mới `docs/hackathon/bao_cao_cai_tien.md`, xuất ra **Word (.docx)** bằng pandoc, không sửa file báo cáo Word cũ của chặng trước.
 - G8. **Đã xác nhận (Đạt, 28/11 sau 09:25): tập đo MRI chính là BRISC424 do Đăng dựng**, thay cho Roboflow test 142 ảnh của bản spec đầu. Lý do chấp nhận: có mặt nạ trên cùng ảnh (đo được phát hiện, phân đoạn, XAI trên một tập), có 98 ảnh không u (bộ cũ chỉ 26), cơ cấu khớp tập 424 của báo cáo cũ. Hạn chế phải nói thẳng: Đăng tự đo thấy 272/424 ảnh gần trùng ảnh train (dHash ≤ 6) nên tập không độc lập; hộp nhãn là hộp bao quanh mặt nạ, không phải hộp do người vẽ riêng; `patient_id` trống vì không có mã bệnh nhân gốc.
 - G9. Router `GET /evaluation/summary` (task D4) do Đạt viết thay Đăng để Đăng dồn vào chạy mô hình; commit trên `main`. Đăng không viết lại.
@@ -102,7 +102,7 @@
 
 ## 8. Câu giới hạn dùng thống nhất (UI, PDF, báo cáo)
 
-> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu dưới đây đo trên bộ dữ liệu công khai (Roboflow, TCGA/CPTAC), đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
+> NeuroDiagnosis AI là công cụ hỗ trợ bác sĩ, không phải công cụ chẩn đoán độc lập. Số liệu dưới đây đo trên bộ dữ liệu công khai (Roboflow, BRISC 2025, TCGA/CPTAC), đơn vị là ảnh, chưa có thẩm định lâm sàng tiền cứu và chưa có nhãn do bác sĩ xác minh.
 
 ## 9. Rủi ro
 

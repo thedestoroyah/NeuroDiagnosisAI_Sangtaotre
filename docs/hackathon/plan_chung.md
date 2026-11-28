@@ -69,7 +69,7 @@ Khi chạy `--split valid` thì ghi `mri_e2e_summary_valid.json` cùng schema. K
 }
 ```
 
-Số trong ví dụ là **giả**, chỉ để đúng kiểu. Quy tắc tính (Đăng cài, An không cần biết):
+Số trong ví dụ là **giả**, chỉ để đúng kiểu. Với tập chính BRISC424 (spec G8) thì `dataset.n_images = 424`, `n_tumor = 326`, `n_normal = 98`, và số chính thức là `clean_subset` (tập con không bị cờ gần trùng train). Quy tắc tính (Đăng cài, An không cần biết):
 - Ảnh có u: có ít nhất một hộp nhãn; nhãn ảnh lấy theo hộp diện tích lớn nhất. Ảnh không u: file nhãn rỗng hoặc không có.
 - `detected`: YOLO trả hộp. `roi_ok`: IoU giữa hộp YOLO và một hộp nhãn bất kỳ ≥ 0,5.
 - `stages[].n_in`: lần lượt là số ảnh có u; số ảnh không u; số ảnh có u được phát hiện; số ảnh có `roi_ok`.
@@ -147,7 +147,7 @@ Các trường `*_clean` là `null` nếu sau khi loại không còn ảnh nào.
     {"metric": "Accuracy end-to-end", "value": "93,86%", "population": "không rõ", "source": "Báo cáo mục 8.1.1; README dòng 357", "status": "Rút: 0,9386 duy nhất tìm thấy là Dice train của DynUNet ở epoch 17", "status_kind": "retract"},
     {"metric": "DynUNet Dice test", "value": "93,91%", "population": "test SegmentationTumor v4", "source": "02_SourceCode/UnetSegementation/runs/unetsegmentation.ipynb, ô 11", "status": "Cảnh báo: phần lớn ảnh gốc của test trùng train (duplicates.json)", "status_kind": "warn"},
     {"metric": "DynUNet Dice", "value": "92,77%", "population": "326 ảnh có u của Roboflow valid+test (424 ảnh), DynUNet so với mask nhãn ở không gian 256", "source": "Báo cáo mục 8.1.1; README dòng 356, 383; legacy_report/segmentation_summary.csv", "status": "Giữ có điều kiện: truy được nguồn; không độc lập (gồm valid) và ROI cắt theo mask nhãn, không phải theo hộp YOLO", "status_kind": "warn"},
-    {"metric": "Accuracy end-to-end (đo lại)", "value": "xem mri_e2e_summary.json", "population": "142 ảnh test Brain-Tumor-Detection v2", "source": "backend/evaluation/results/mri_e2e_summary.json", "status": "Số chính thức mới", "status_kind": "new"}
+    {"metric": "Accuracy end-to-end (đo lại)", "value": "xem mri_e2e_summary.json", "population": "BRISC424 (424 ảnh); số chính thức lấy từ tập con đã loại ảnh gần trùng train (clean_subset)", "source": "backend/evaluation/results/mri_e2e_summary.json", "status": "Số chính thức mới", "status_kind": "new"}
   ]
 }
 ```

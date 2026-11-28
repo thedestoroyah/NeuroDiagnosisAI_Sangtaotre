@@ -8,7 +8,7 @@ Nộp làm "Link minh chứng cải tiến". Mọi số liệu lấy từ `backe
 
 | # | Đã đổi gì | Vì sao | Bằng chứng |
 |---|---|---|---|
-| 1 | Đo end-to-end trên 142 ảnh test, có bảng lỗi theo từng chặng | Chỉ số từng mô-đun không cho biết sai số tích lũy của cả dây chuyền | `mri_e2e_summary.json`; ảnh `01_evaluation_top.png` |
+| 1 | Đo end-to-end trên BRISC424 (424 ảnh), có bảng lỗi theo từng chặng | Chỉ số từng mô-đun không cho biết sai số tích lũy của cả dây chuyền | `mri_e2e_summary.json`; ảnh `01_evaluation_top.png` |
 | 2 | Đối soát số liệu: 97,46% (chỉ test) và 97,55% (valid+test) đã giải thích được, rút 93,86% | Hai con số DenseNet đo trên hai tập khác nhau; 93,86% không truy được nguồn | `metric_reconciliation.json`; ảnh `05_evaluation_reconciliation.png`; `README.md` |
 | 3 | Kiểm trùng theo pixel giữa train và test của ba mô hình | Bộ phân đoạn có 91/99 tên ảnh gốc của test nằm trong train (kiểm theo tên) | `duplicates.json`; `segmentation_eval.json`; ảnh `04_evaluation_dup_ablation.png` |
 | 4 | So sánh ba cách cắt ROI | Notebook cắt theo hộp nhãn nới 15%, sản phẩm cắt theo hộp YOLO không nới | `mri_e2e_summary.json` (`classification_by_crop`); ảnh `03_evaluation_crop_xai.png` |
@@ -34,7 +34,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 | Hội đồng hỏi | Trả lời |
 |---|---|
 | "97,55% là sai à?" | "Không sai nhưng đo trên tập khác. 97,55% là 318/326 ảnh có u của tập valid+test gộp; valid đã dùng để chọn checkpoint nên số hơi lạc quan. 97,46% là riêng tập test, 118 ROI. Cả hai cắt ROI theo hộp nhãn nên là trần trên của bộ phân loại, không phải hiệu năng của cả hệ thống." |
-| "Vậy hệ thống chính xác bao nhiêu?" | "Trên 142 ảnh test, đúng đầu-cuối [[ĐIỀN]], khoảng tin cậy [[ĐIỀN]]. Phần lớn sai số đến từ [[ĐIỀN: chặng nào]]." |
+| "Vậy hệ thống chính xác bao nhiêu?" | "Trên tập BRISC424 đã loại ảnh gần trùng train, đúng đầu-cuối [[ĐIỀN]], khoảng tin cậy [[ĐIỀN]]. Phần lớn sai số đến từ [[ĐIỀN: chặng nào]]." |
 | "Có rò rỉ dữ liệu không?" | "Bộ phát hiện không trùng giữa train và test. Bộ phân đoạn có [[ĐIỀN]] ảnh test gần trùng train nên Dice 93,91% ban đầu bị thổi phồng; chúng em báo cả hai số." |
 | "Đơn vị là bệnh nhân hay ảnh?" | "Là ảnh. Bộ dữ liệu MRI công khai không có mã bệnh nhân nên không loại trừ được hai ảnh của cùng một người ở hai tập. Ablation tiên lượng thì ghép cặp theo bệnh nhân vì bộ đó có mã." |
 | "Nhãn chuyên gia đâu?" | "Chưa có bác sĩ chấm trong thời gian thi. Vùng tham chiếu cho XAI là chú thích của bộ dữ liệu công khai. Kênh bác sĩ chấm theo từng phương pháp đã sửa xong và hiện số lượt trên trang `/evaluation`." |
@@ -44,7 +44,7 @@ Không đổi: thẻ đỏ MRI không đọc được, thẻ vàng ca không u, 
 
 ## 4. Điểm yếu còn lại (nói thẳng)
 
-- Tập đo MRI chỉ 142 ảnh nên khoảng tin cậy còn rộng.
+- Tập đo MRI nhỏ, và 272/424 ảnh bị cờ gần trùng ảnh huấn luyện nên số chính thức chỉ tính trên phần còn lại.
 - Nhãn XAI chưa phải nhãn bác sĩ.
 - Chưa có kiểm chứng ngoài tập dữ liệu công khai, chưa có thẩm định lâm sàng tiền cứu.
 - Ablation dùng một cách chia fold.
