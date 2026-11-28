@@ -148,14 +148,24 @@ def read_reference_mask(path):
         return np.asarray(mask_image.convert("L")).copy()
 
 
-def run_mri(dataset, models, output, limit=None, run_xai=True, confidence=0.25, roi_iou=0.5):
+def order_cases(cases, first_ids=None):
+    """Đưa các ca trong first_ids lên đầu, giữ nguyên thứ tự manifest trong mỗi nhóm (sắp xếp ổn định).
+
+    Dùng để chạy 152 ca không cờ (số chính thức) trước, có kết quả sớm mà không bỏ ca nào.
+    """
+    if not first_ids:
+        return list(cases)
+    return sorted(cases, key=lambda case: case["case_id"] not in first_ids)
+
+
+def run_mri(dataset, models, output, limit=None, run_xai=True, confidence=0.25, roi_iou=0.5, first_ids=None):
     """Chạy cùng ảnh qua các chặng, lưu từng dòng và ảnh; lỗi ở chặng trước không bị loại khỏi mẫu số E2E."""
     dataset, output = Path(dataset), Path(output)
     output.mkdir(parents=True, exist_ok=True)
     if (output / "mri_rows.jsonl").exists():
         raise FileExistsError("Thư mục đã có lần chạy MRI; chọn thư mục kết quả mới để không trộn số liệu")
     verify(dataset)
-    cases = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
+    cases = order_cases(json.loads((dataset / "manifest.json").read_text(encoding="utf-8")), first_ids)
     if limit is not None:
         cases = cases[:limit]
     if hasattr(models["detector"], "confidence_threshold"):

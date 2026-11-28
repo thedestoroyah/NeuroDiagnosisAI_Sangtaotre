@@ -144,12 +144,13 @@ def reconciliation(summary, legacy):
     ], "legacy_provenance": legacy}
 
 
-def export_mri_plan(output, rows, audit, detailed, experts, provenance, legacy, settings):
+def export_mri_plan(output, rows, audit, detailed, experts, provenance, legacy, settings, n_images_total=None):
     """Xuất toàn bộ số liệu MRI cần báo cáo; R6 chỉ ghi giao Đạt, không chạy tiên lượng."""
     from evaluation_core import export_report, summarize_mri
     output = Path(output)
     all_rows = rows
-    duplicates = duplicates_contract(audit, len(rows))
+    # n_images_total: số ảnh audit đã quét (424) khi xuất từ lần chạy dở dang, để n_query không bị hiểu là số ảnh đã xử lý.
+    duplicates = duplicates_contract(audit, n_images_total or len(rows))
     all_summary = mri_contract(rows, duplicates, settings)
     all_segmentation = segmentation_contract(rows, duplicates)
     excluded = set(duplicates["flagged"]["det_test"])
