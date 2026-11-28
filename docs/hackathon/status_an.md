@@ -27,3 +27,16 @@
 | Kiểm mã và hồi quy A1 | TypeScript, ESLint phần evaluation và smoke A1 đạt. Luồng từ menu qua nút **Xem dữ liệu minh họa** vẫn mở đúng bảng. |
 
 [Ảnh bảng XAI](anh/A2-xai-mock.png) · [Ảnh bảng đối soát](anh/A2-doi-soat-mock.png). Phần xác nhận giá trị thực tế từ backend thuộc A4. A3 tiếp tục với thao tác chấm riêng từng phương pháp trên thẻ MRI.
+
+## A3 · Chấm từng phương pháp XAI trên thẻ MRI
+
+Commit tính năng `440b088` trên nhánh `an/eval-ui`. Để kiểm lại trên Docker CPU, đăng nhập, mở [kết quả MRI của UCSF-003, ảnh số 6](http://localhost:3000/results/1?imageId=6), rồi cuộn đến **MRI Core XAI**. Ngay dưới ba bản đồ là các hàng chấm ODAM, Seg-Eigen-CAM và Finer-CAM. Khối chấm cũ phụ thuộc vào bản đồ Grad-CAM và điểm tiên lượng nên từng bị ẩn trên ca demo.
+
+| Thao tác trên Chromium | Kết quả nghiệm thu |
+|---|---|
+| Bấm liên tiếp hai lần vào sao thứ 4 của Finer-CAM | Đúng một POST đến `/records/analysis/image/6/validate`. Body `{"rating":4,"heatmap_method":"finer_cam"}`, HTTP 200. Chỉ Finer-CAM hiện “Đã ghi nhận”. PostgreSQL local có đúng một bản ghi sau smoke, ID 1. [Ảnh sau khi chấm](anh/A3-xai-demo.png) |
+| Mô phỏng HTTP 500 khi chấm ODAM, bấm thử lại, rồi chấm Seg-Eigen-CAM | Trạng thái lỗi và thử lại hiển thị ngay trong hàng ODAM. Hai phương pháp gửi đúng khóa `odam` và `seg_eigen_cam`. Điểm Finer-CAM vẫn là 4. Các phản hồi trong phép kiểm này được mô phỏng để tránh ghi thêm điểm vào DB. |
+| Mở ca DEMO-KHONG-U và DEMO-MRI-LOI | Ca đầu hiện thẻ vàng yêu cầu bác sĩ xác nhận, ca sau hiện thẻ đỏ MRI không đọc được. Cả hai đều ẩn phần chấm sao. |
+| Kiểm kiểu frontend | `npx tsc --noEmit` đạt trong container frontend. |
+
+Điểm 4/5 do kiểm thử tự động tạo trên dữ liệu demo. Khi nghiệm thu A4 hoặc lập báo cáo lâm sàng, cần tách lượt smoke này khỏi các đánh giá thực sự của bác sĩ. Backend hiện lưu từng lượt gửi, còn các sao trên thẻ phản ánh thao tác trong lần mở ảnh hiện tại.
